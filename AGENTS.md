@@ -23,6 +23,7 @@ For UI or state changes, check the affected flows in a browser and inspect the c
 
 - Keep the app deployable as a static GitHub Pages project at [murceca.github.io/csr-todo-list/](https://murceca.github.io/csr-todo-list/). Preserve that public URL and keep the published app usable on a static host.
 - Use relative URLs or configure the build base as `/csr-todo-list/` for scripts, styles, assets, and fetched templates. Any future build must produce static output with an `index.html` at the publishing root.
+- When a release changes the app's CSS, browser modules, or templates, update the shared `?v=` release number in `index.html` and the browser module imports. Template requests inherit the version from the renderer module.
 - When changing paths, build tooling, or hosting configuration, serve the publishable files under `/csr-todo-list/` and verify that the page, styles, JavaScript modules, and template requests load successfully before opening or updating the PR.
 
 ## Compatibility and conventions

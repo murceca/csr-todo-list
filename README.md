@@ -4,6 +4,8 @@ A browser-based to-do list manager that demonstrates client-side rendering with 
 
 The app is hosted on [GitHub Pages](https://murceca.github.io/csr-todo-list/). Changes to asset paths or build tooling must remain compatible with the `/csr-todo-list/` base path.
 
+The app versions its local stylesheet, JavaScript modules, and template requests so browsers can load a consistent set of files after a release.
+
 ## Run locally
 
 With Python 3 installed, run this command from the repository root:

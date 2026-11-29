@@ -24,7 +24,9 @@ export const renderingOptions = Object.entries(availableRenderingOptions)
  */
 const loadRenderer = async (renderingEngine) => {
   const activeRenderingOption = availableRenderingOptions[renderingEngine];
-  const response = await fetch(activeRenderingOption.file);
+  const templateUrl = new URL(activeRenderingOption.file, document.baseURI);
+  templateUrl.search = new URL(import.meta.url).search;
+  const response = await fetch(templateUrl);
   if (!response.ok) {
     throw new Error(`Could not load ${activeRenderingOption.file} (HTTP ${response.status})`);
   }
