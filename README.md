@@ -1,1 +1,23 @@
 # csr-todo-list
+
+A browser-based to-do list manager that demonstrates client-side rendering with multiple template engines. Create and remove lists and items, edit the collection as JSON, and inspect the source of the selected template. The app stores the collection in your browser using `localStorage`.
+
+## Run locally
+
+With Python 3 installed, run this command from the repository root:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000/`. The app loads its styles and template engines from CDNs, so the browser needs network access.
+
+## Browser smoke checks
+
+Use a test browser profile and open the developer console. Record the browser and renderer when a check fails.
+
+1. Open the page with fresh storage and confirm the sample lists render. Repeat with an existing collection and confirm it loads.
+2. Create and delete a list and an item. Confirm each click changes the collection once. Click outside a list and check the console for errors.
+3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
+4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
+5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active.
