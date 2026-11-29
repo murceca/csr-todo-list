@@ -1,61 +1,29 @@
-<div class="row">
-  <div class="col-12">
-    <button type="button"
-      class="create-todo-list-btn btn btn-dark mb-0"
-      data-action="create-todo-list">
-      Create new To-Do list
-    </button>
-    {% if not todoListCollection.length %}
-      <p class="h2">
-        There are no To-Do lists yet...
-      </p>
-    {% endif %}
-  </div>
-</div>
-<hr>
+{% if not todoListCollection.length %}
+  <p class="empty-state">No lists yet. Select New list to get started.</p>
+{% endif %}
 
 {% for todoList in todoListCollection %}
-  <div class="todo-list row">
-    <div class="col-12">
-      <p class="h5">
-        To-do list's name:
-        <span class="text-muted" contenteditable="true"
-          data-todo-list-id="{{ loop.index0 }}"
-          data-model="todo-list-name">{{ todoList.name }}</span>
-        <span class="remove-todo-list" data-action="remove-todo-list">
-          &#10006;
-        </span>
-      </p>
-      {% if todoList.items.length %}
-        <p class="h5">
-          Items:
-        </p>
-      {% endif %}
-    </div>
-    <div class="todo-list-items col-12">
-      <div class="row">
-        {% for item in todoList.items %}
-          <div class="col-12" data-item-index="{{ loop.index0 }}">
-            <span contenteditable="plaintext-only" data-model="todo-item-text">{{ item.text }}</span>
-            <input {% if item.checked %}checked{% endif %}
-              type="checkbox" data-model="todo-item-checked">
-            <span class="remove-todo-list-item"
-                  data-action="remove-todo-list-item"
-                  data-todo-list-item-id="{{ loop.index0 }}">
-              &#10006;
-            </span>
-          </div>
-        {% endfor %}
-      </div>
-    </div>
-    <div class="col-12">
-      <button type="button"
-        class="create-todo-list-item-btn btn btn-dark mt-3"
-        data-todo-list-id="{{ loop.index0 }}"
-        data-action="create-todo-list-item">
-        New item
-      </button>
-    </div>
-  </div>
-  <hr>
+  <article class="todo-list">
+    <header class="todo-list-header">
+      <h3><span contenteditable="plaintext-only" role="textbox" aria-label="List name"
+        data-todo-list-id="{{ loop.index0 }}" data-model="todo-list-name">{{ todoList.name }}</span></h3>
+      <button type="button" class="button button-icon" data-action="remove-todo-list"
+        aria-label="Delete list" title="Delete list">&times;</button>
+    </header>
+    <ul class="todo-list-items">
+      {% for item in todoList.items %}
+      <li class="todo-item" data-item-index="{{ loop.index0 }}">
+        <input type="checkbox" data-model="todo-item-checked" aria-label="Complete {{ item.text }}"{% if item.checked %} checked{% endif %}>
+        <span contenteditable="plaintext-only" role="textbox" aria-label="Task text"
+          data-model="todo-item-text">{{ item.text }}</span>
+        <button type="button" class="button button-icon" data-action="remove-todo-list-item"
+          data-todo-list-item-id="{{ loop.index0 }}" aria-label="Delete task" title="Delete task">&times;</button>
+      </li>
+      {% endfor %}
+    </ul>
+    <footer class="todo-list-footer">
+      <button type="button" class="button button-quiet" data-todo-list-id="{{ loop.index0 }}"
+        data-action="create-todo-list-item"><span aria-hidden="true">+</span> Add task</button>
+    </footer>
+  </article>
 {% endfor %}

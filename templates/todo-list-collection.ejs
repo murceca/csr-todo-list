@@ -1,59 +1,29 @@
-<div class="row">
-  <div class="col-12">
-    <button type="button"
-      class="create-todo-list-btn btn btn-dark mb-0"
-      data-action="create-todo-list">
-      Create new To-Do list
-    </button>
-    <% if (!todoListCollection.length) { %>
-      <p class="h2">
-        There are no To-Do lists yet...
-      </p>
-    <% } %>
-  </div>
-</div>
-<hr>
+<% if (!todoListCollection.length) { %>
+  <p class="empty-state">No lists yet. Select New list to get started.</p>
+<% } %>
 
 <% todoListCollection.forEach((todoList, todoListId) => { %>
-<div class="todo-list row">
-  <div class="col-12">
-    <p class="h5">
-      To-do list's name:
-      <span class="text-muted" contenteditable="true" data-todo-list-id="<%= todoListId %>"
-        data-model="todo-list-name"><%= todoList.name %></span>
-      <span class="remove-todo-list" data-action="remove-todo-list">
-          &#10006;
-      </span>
-    </p>
-    <% if (todoList.items.length) { %>
-    <p class="h5">
-      Items:
-    </p>
-    <% } %>
-  </div>
-  <div class="todo-list-items col-12">
-    <div class="row">
+  <article class="todo-list">
+    <header class="todo-list-header">
+      <h3><span contenteditable="plaintext-only" role="textbox" aria-label="List name"
+        data-todo-list-id="<%= todoListId %>" data-model="todo-list-name"><%= todoList.name %></span></h3>
+      <button type="button" class="button button-icon" data-action="remove-todo-list"
+        aria-label="Delete list" title="Delete list">&times;</button>
+    </header>
+    <ul class="todo-list-items">
       <% todoList.items.forEach((item, index) => { %>
-      <div class="col-12" data-item-index="<%= index %>">
-        <span contenteditable="plaintext-only" data-model="todo-item-text"><%= item.text %></span>
-        <input <% if (item.checked) { %>checked<% } %> type="checkbox" data-model="todo-item-checked">
-        <span class="remove-todo-list-item" 
-              data-action="remove-todo-list-item"
-              data-todo-list-item-id="<%= index %>">
-          &#10006;
-        </span>
-      </div>
+      <li class="todo-item" data-item-index="<%= index %>">
+        <input type="checkbox" data-model="todo-item-checked" aria-label="Complete <%= item.text %>"<% if (item.checked) { %> checked<% } %>>
+        <span contenteditable="plaintext-only" role="textbox" aria-label="Task text"
+          data-model="todo-item-text"><%= item.text %></span>
+        <button type="button" class="button button-icon" data-action="remove-todo-list-item"
+          data-todo-list-item-id="<%= index %>" aria-label="Delete task" title="Delete task">&times;</button>
+      </li>
       <% }) %>
-    </div>
-  </div>
-  <div class="col-12">
-    <button type="button" 
-      class="create-todo-list-item-btn btn btn-dark mt-3" 
-      data-todo-list-id="<%= todoListId %>"
-      data-action="create-todo-list-item">
-      New item
-    </button>
-  </div>
-</div>
-<hr>
+    </ul>
+    <footer class="todo-list-footer">
+      <button type="button" class="button button-quiet" data-todo-list-id="<%= todoListId %>"
+        data-action="create-todo-list-item"><span aria-hidden="true">+</span> Add task</button>
+    </footer>
+  </article>
 <% }) %>

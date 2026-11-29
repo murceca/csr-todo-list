@@ -1,60 +1,29 @@
-<div class="row">
-  <div class="col-12">
-    <button type="button"
-      class="create-todo-list-btn btn btn-dark mb-0"
-      data-action="create-todo-list">
-      Create new To-Do list
-    </button>
-    {{#unless todoListCollection.length}}
-      <p class="h2">
-        There are no To-Do lists yet...
-      </p>
-    {{/unless}}
-  </div>
-</div>
-<hr>
+{{#unless todoListCollection.length}}
+  <p class="empty-state">No lists yet. Select New list to get started.</p>
+{{/unless}}
 
 {{#each todoListCollection}}
-  <div class="todo-list row">
-    <div class="col-12">
-      <p class="h5">
-        To-do list's name:
-        <span class="text-muted" contenteditable="true" data-todo-list-id="{{@index}}"
-        data-model="todo-list-name">{{this.name}}</span>
-        <span class="remove-todo-list" data-action="remove-todo-list">
-          &#10006;
-        </span>
-      </p>
-      {{#if items}}
-        <p class="h5">
-          Items:
-        </p>
-      {{/if}}
-    </div>
-    <div class="todo-list-items col-12">
-      <div class="row">
-        {{#items}}
-          <div class="col-12" data-item-index="{{@index}}">
-            <span contenteditable="plaintext-only" data-model="todo-item-text">{{text}}</span>
-            <input {{#if checked}}checked{{/if}}
-              type="checkbox" data-model="todo-item-checked">
-            <span class="remove-todo-list-item"
-                  data-action="remove-todo-list-item"
-                  data-todo-list-item-id="{{@index}}">
-              &#10006;
-            </span>
-          </div>
-        {{/items }}
-      </div>
-    </div>
-    <div class="col-12">
-      <button type="button"
-        class="create-todo-list-item-btn btn btn-dark mt-3"
-        data-todo-list-id="{{@index}}"
-        data-action="create-todo-list-item">
-        New item
-      </button>
-    </div>
-  </div>
-  <hr>
-{{/each }}
+  <article class="todo-list">
+    <header class="todo-list-header">
+      <h3><span contenteditable="plaintext-only" role="textbox" aria-label="List name"
+        data-todo-list-id="{{@index}}" data-model="todo-list-name">{{name}}</span></h3>
+      <button type="button" class="button button-icon" data-action="remove-todo-list"
+        aria-label="Delete list" title="Delete list">&times;</button>
+    </header>
+    <ul class="todo-list-items">
+      {{#each items}}
+      <li class="todo-item" data-item-index="{{@index}}">
+        <input type="checkbox" data-model="todo-item-checked" aria-label="Complete {{text}}"{{#if checked}} checked{{/if}}>
+        <span contenteditable="plaintext-only" role="textbox" aria-label="Task text"
+          data-model="todo-item-text">{{text}}</span>
+        <button type="button" class="button button-icon" data-action="remove-todo-list-item"
+          data-todo-list-item-id="{{@index}}" aria-label="Delete task" title="Delete task">&times;</button>
+      </li>
+      {{/each}}
+    </ul>
+    <footer class="todo-list-footer">
+      <button type="button" class="button button-quiet" data-todo-list-id="{{@index}}"
+        data-action="create-todo-list-item"><span aria-hidden="true">+</span> Add task</button>
+    </footer>
+  </article>
+{{/each}}

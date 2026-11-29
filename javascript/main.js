@@ -90,12 +90,17 @@ const attachEvents = () => {
     if (!target) return;
 
     const { action, model, todoListItemId } = target.dataset;
+    const restoreFocus = document.activeElement === target;
+    let nextFocus;
     if (action === 'create-todo-list') {
       todoListCollection.push({ name: 'New List', items: [] });
+      nextFocus = `[data-model="todo-list-name"][data-todo-list-id="${todoListCollection.length - 1}"]`;
     } else if (action === 'create-todo-list-item') {
-      const todoList = todoListCollection[getTodoListId(target)];
+      const listId = getTodoListId(target);
+      const todoList = todoListCollection[listId];
       if (!todoList) return;
       todoList.items.push({ text: 'New item', checked: false });
+      nextFocus = `.todo-list:nth-child(${listId + 1}) [data-item-index="${todoList.items.length - 1}"] [data-model="todo-item-text"]`;
     } else if (action === 'remove-todo-list' || action === 'remove-todo-list-item') {
       const listName = target.closest('.todo-list')?.querySelector('[data-model="todo-list-name"]');
       if (!listName) return;
@@ -106,10 +111,12 @@ const attachEvents = () => {
 
       if (action === 'remove-todo-list') {
         todoListCollection.splice(listId, 1);
+        nextFocus = '[data-action="create-todo-list"]';
       } else {
         const itemId = Number(todoListItemId);
         if (!Number.isInteger(itemId) || itemId < 0 || itemId >= todoList.items.length) return;
         todoList.items.splice(itemId, 1);
+        nextFocus = `[data-action="create-todo-list-item"][data-todo-list-id="${listId}"]`;
       }
     } else if (model === 'reset-json') {
       draftRevision = undefined;
@@ -135,6 +142,7 @@ const attachEvents = () => {
     }
 
     updateUI();
+    if (restoreFocus && nextFocus) document.querySelector(nextFocus)?.focus();
   });
 
   document.addEventListener('input', (event) => {
@@ -151,6 +159,8 @@ const attachEvents = () => {
       const item = findItem(target);
       if (!item) return;
       item.text = target.innerText;
+      target.closest('[data-item-index]').querySelector('[data-model="todo-item-checked"]')
+        .setAttribute('aria-label', `Complete ${item.text}`);
     } else {
       return;
     }

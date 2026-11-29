@@ -10,7 +10,7 @@ With Python 3 installed, run this command from the repository root:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/`. The app loads its styles and template engines from CDNs, so the browser needs network access.
+Open `http://127.0.0.1:8000/`. The browser needs network access to load the template engines from CDNs.
 
 ## Rendering templates
 
@@ -19,6 +19,8 @@ The selector offers EJS (the default), Nunjucks, and Handlebars. If a switch fai
 ## Editing tasks
 
 List names, item text, and checkbox changes save as you edit. If browser storage is unavailable, the app shows a warning and keeps the latest changes in memory for the current tab.
+
+Use **New list** in the task toolbar and **Add task** inside a list card. Completed tasks stay visible with a checked box and crossed-out text.
 
 ## Editing the collection as JSON
 
