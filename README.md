@@ -1,1 +1,44 @@
 # csr-todo-list
+
+A browser-based to-do list manager that demonstrates client-side rendering with multiple template engines. Create and remove lists and items, edit the collection as JSON, and inspect the source of the selected template. The app stores the collection in your browser using `localStorage`.
+
+## Run locally
+
+With Python 3 installed, run this command from the repository root:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000/`. The browser needs network access to load the template engines from CDNs.
+
+## Rendering templates
+
+The selector offers EJS (the default), Nunjucks, and Handlebars. If a switch fails, the app keeps the previous view and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
+
+## Editing tasks
+
+List names, item text, and checkbox changes save as you edit. If browser storage is unavailable, the app shows a warning and keeps the latest changes in memory for the current tab.
+
+Use **New list** in the task toolbar and **Add task** inside a list card. Completed tasks stay visible with a checked box and crossed-out text.
+
+## Editing the collection as JSON
+
+The **JSON** and **Rendering Template** panels sit above the task lists. Drag the handle at the bottom-right corner of the JSON editor to resize it. When the panels are side by side, the template source follows the editor's height. When the panels stack on narrow screens, only the JSON editor resizes.
+
+Edit the JSON and select **Apply JSON**. The collection must be an array of lists, each with a text `name` and an `items` array. Each item needs text in `text` and a Boolean `checked` value. An empty array clears the collection.
+
+Invalid JSON stays in the editor for correction. Renderer switches preserve drafts. If the live collection changes while a draft is open, copy the draft and use **Reset draft** to refresh the editor before merging your changes.
+
+## Browser smoke checks
+
+Use a test browser profile and open the developer console. Record the browser and renderer when a check fails.
+
+1. Open the page with fresh storage and confirm the sample lists render. Repeat with an existing collection and confirm it loads.
+2. Create and delete a list and an item. Confirm each click changes the collection once. Click outside a list and check the console for errors.
+3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
+4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
+5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous view stays visible and the selector is restored.
+6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Resize the JSON editor and check that the template source follows its height on desktop. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
+
+Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.

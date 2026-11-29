@@ -1,16 +1,21 @@
+import { parseCollection } from './collection-json.js';
+
 /**
  * Retrieves To-Do lists data from browser's storage if it's not empty.
  * Otherwise, returns default data.
- * @returns {Array} An information about all To-Do lists and items.
+ * @returns {{collection: Array, loadError: boolean}} The collection and whether storage could be read.
  */
 const getData = () => {
   let todoListCollection;
+  let loadError = false;
   try {
     todoListCollection = localStorage.getItem('todoListCollection');
-    if (todoListCollection) {
-      todoListCollection = JSON.parse(todoListCollection);
+    if (todoListCollection !== null) {
+      todoListCollection = parseCollection(todoListCollection);
     }
   } catch(error) {
+    todoListCollection = undefined;
+    loadError = true;
     console.error(error);
   }
 
@@ -49,7 +54,7 @@ const getData = () => {
       items: []
     }];
   }
-  return todoListCollection;
+  return { collection: todoListCollection, loadError };
 };
 
 /**
@@ -59,8 +64,10 @@ const getData = () => {
 const updateData = (todoListCollection) => {
   try {
     localStorage.setItem('todoListCollection', JSON.stringify(todoListCollection));
+    return true;
   } catch(error) {
     console.error(error);
+    return false;
   }
 };
 
