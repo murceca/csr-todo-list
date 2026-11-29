@@ -1,5 +1,3 @@
-<h1 class="text-center">To-Do lists Collection</h1>
-<hr>
 <div class="row">
   <div class="col-12">
     <button type="button"
@@ -61,30 +59,3 @@
   </div>
   <hr>
 {% endfor %}
-
-<div class="row">
-  <div class="col-md-6">
-    <p class="h3 text-center json-title">
-      To-Do Lists JSON:
-      <button class="btn btn-dark save-json" data-model="save-json">Save</button>
-      <button class="btn btn-outline-dark" data-model="reset-json">Reset draft</button>
-    </p>
-    <pre class="code-block"
-      contenteditable="plaintext-only"
-      data-model="todo-list-collection-json">{{ todoListCollection | dump(2) }}</pre>
-  </div>
-  <div class="col-md-6">
-    <p class="h3 text-center template-title">
-      Rendering template:
-      <select class="custom-select" data-model="rendering-engine">
-        {% for option in renderingOptions %}
-          <option {% if option.isActive %}selected{% endif %}
-            value="{{ option.keyName }}">
-            {{ option.name }}
-          </option>
-        {% endfor %}
-      </select>
-    </p>
-    <pre class="code-block">{{ template }}</pre>
-  </div>
-</div>

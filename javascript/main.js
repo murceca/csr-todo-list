@@ -1,16 +1,14 @@
 import storage from './storage.js';
-import loadRenderer from './render.js';
+import loadRenderer, { renderingOptions } from './render.js';
 import { getTodoListId } from './ui-helpers.js';
 import { parseCollection } from './collection-json.js';
 
 let renderingEngine;
 let activeRenderer;
-let requestedEngine;
 let rendererRequest = 0;
 const { collection, loadError } = storage.getData();
 let todoListCollection = collection;
 let collectionRevision = 0;
-let jsonDraft;
 let draftRevision;
 
 const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
@@ -25,7 +23,9 @@ const persistCollection = () => {
 
 const syncJsonEditor = () => {
   const editor = jsonEditor();
-  editor.textContent = jsonDraft ?? JSON.stringify(todoListCollection, null, 2);
+  if (draftRevision === undefined) {
+    editor.value = JSON.stringify(todoListCollection, null, 2);
+  }
 };
 
 const setJsonError = (message) => {
@@ -42,33 +42,29 @@ const findItem = (target) => {
 const showCollection = (html) => {
   const container = document.querySelector('#todo-list-collection-container');
   container.innerHTML = html;
-  const selector = container.querySelector('[data-model="rendering-engine"]');
-  selector.value = requestedEngine;
-  syncJsonEditor();
 };
 
 const switchRenderer = async (engine) => {
   const request = ++rendererRequest;
-  requestedEngine = engine;
   const errorMessage = document.querySelector('#renderer-error');
   errorMessage.textContent = '';
 
   try {
-    const renderer = await loadRenderer(engine);
+    const { render, template } = await loadRenderer(engine);
     if (request !== rendererRequest) return;
 
-    showCollection(renderer(todoListCollection));
-    activeRenderer = renderer;
+    showCollection(render(todoListCollection));
+    document.querySelector('#template-source').textContent = template;
+    activeRenderer = render;
     renderingEngine = engine;
   } catch (error) {
     if (request !== rendererRequest) return;
 
-    requestedEngine = renderingEngine;
     const selector = document.querySelector('[data-model="rendering-engine"]');
-    if (selector) selector.value = renderingEngine;
-    errorMessage.textContent = selector
+    if (renderingEngine) selector.value = renderingEngine;
+    errorMessage.textContent = activeRenderer
       ? 'Could not switch templates. The previous renderer is still active.'
-      : 'Could not load the to-do list. Reload the page to try again.';
+      : 'Could not load the to-do list. Choose another engine or reload the page.';
     console.error(error);
   }
 };
@@ -78,7 +74,8 @@ const switchRenderer = async (engine) => {
  */
 const updateUI = () => {
   persistCollection();
-  showCollection(activeRenderer(todoListCollection));
+  if (activeRenderer) showCollection(activeRenderer(todoListCollection));
+  syncJsonEditor();
 };
 
 /**
@@ -115,23 +112,23 @@ const attachEvents = () => {
         todoList.items.splice(itemId, 1);
       }
     } else if (model === 'reset-json') {
-      jsonDraft = undefined;
+      draftRevision = undefined;
       setJsonError('');
       syncJsonEditor();
       return;
     } else if (model === 'save-json') {
-      if (jsonDraft === undefined) return;
+      if (draftRevision === undefined) return;
       if (draftRevision !== collectionRevision) {
         setJsonError('The collection changed since you started editing. Copy your draft before resetting it to the latest collection.');
         return;
       }
       try {
-        todoListCollection = parseCollection(jsonDraft);
+        todoListCollection = parseCollection(jsonEditor().value);
       } catch (error) {
         setJsonError(error.message);
         return;
       }
-      jsonDraft = undefined;
+      draftRevision = undefined;
       setJsonError('');
     } else {
       return;
@@ -144,8 +141,7 @@ const attachEvents = () => {
     const target = event.target;
     const model = target.dataset.model;
     if (model === 'todo-list-collection-json') {
-      if (jsonDraft === undefined) draftRevision = collectionRevision;
-      jsonDraft = target.innerText;
+      draftRevision ??= collectionRevision;
       return;
     }
     if (model === 'todo-list-name') {
@@ -159,7 +155,7 @@ const attachEvents = () => {
       return;
     }
     persistCollection();
-    if (jsonDraft === undefined) syncJsonEditor();
+    syncJsonEditor();
   });
 
   document.addEventListener('change', function (event) {
@@ -173,7 +169,7 @@ const attachEvents = () => {
       if (!item) return;
       item.checked = target.checked;
       persistCollection();
-      if (jsonDraft === undefined) syncJsonEditor();
+      syncJsonEditor();
     }
   });
 };
@@ -182,8 +178,13 @@ const initialize = () => {
   if (loadError) {
     document.querySelector('#storage-error').textContent = 'Could not load the saved collection. Sample lists are shown.';
   }
+  const selector = document.querySelector('[data-model="rendering-engine"]');
+  for (const [engine, label] of renderingOptions) {
+    selector.add(new Option(label, engine));
+  }
+  syncJsonEditor();
   attachEvents();
-  switchRenderer('ejs');
+  switchRenderer(selector.value);
 };
 
 if (document.readyState === 'loading') {

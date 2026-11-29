@@ -14,11 +14,34 @@
 </head>
 
 <body>
-  <div id="renderer-error" role="alert"></div>
-  <div id="storage-error" role="alert"></div>
-  <div id="json-error" role="alert"></div>
-  <div class="container-fluid" id="todo-list-collection-container">
-  </div>
+  <main class="container-fluid">
+    <h1>To-Do Lists</h1>
+    <div class="collection-tools">
+      <section class="collection-panel">
+        <h2><label for="collection-json">JSON</label></h2>
+        <textarea id="collection-json" class="collection-code" data-model="todo-list-collection-json"
+          aria-describedby="json-error" spellcheck="false"></textarea>
+        <div class="collection-actions">
+          <button type="button" class="btn btn-dark" data-model="save-json">Apply JSON</button>
+          <button type="button" class="btn btn-outline-dark" data-model="reset-json">Reset draft</button>
+        </div>
+        <div id="json-error" class="collection-error" role="alert"></div>
+      </section>
+      <section class="collection-panel">
+        <h2>Rendering Template</h2>
+        <label for="rendering-engine">Engine</label>
+        <select id="rendering-engine" class="form-select" data-model="rendering-engine"
+          aria-describedby="renderer-error"></select>
+        <pre id="template-source" class="collection-code" tabindex="0" aria-label="Template source"></pre>
+        <div id="renderer-error" class="collection-error" role="alert"></div>
+      </section>
+    </div>
+    <div id="storage-error" class="collection-error" role="alert"></div>
+    <section class="task-workspace">
+      <h2>Tasks</h2>
+      <div id="todo-list-collection-container"></div>
+    </section>
+  </main>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"
     integrity="sha256-WeLjw8JYAtNUcyjqluHrkVYN1fpL7TtakwRhaRgUx8s=" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.9/ejs.min.js" 

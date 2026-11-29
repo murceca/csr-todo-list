@@ -22,7 +22,9 @@ List names, item text, and checkbox changes save as you edit. If browser storage
 
 ## Editing the collection as JSON
 
-Edit the JSON and select **Save** to apply it. The collection must be an array of lists, each with a text `name` and an `items` array. Each item needs text in `text` and a Boolean `checked` value. An empty array clears the collection.
+The **JSON** and **Rendering Template** panels sit above the task lists. On narrow screens, the JSON panel appears first and the template panel follows it.
+
+Edit the JSON and select **Apply JSON**. The collection must be an array of lists, each with a text `name` and an `items` array. Each item needs text in `text` and a Boolean `checked` value. An empty array clears the collection.
 
 Invalid JSON stays in the editor for correction. Renderer switches preserve drafts. If the live collection changes while a draft is open, copy the draft and use **Reset draft** to refresh the editor before merging your changes.
 
@@ -35,5 +37,6 @@ Use a test browser profile and open the developer console. Record the browser an
 3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
 5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous view stays visible and the selector is restored.
+6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
 
 Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.

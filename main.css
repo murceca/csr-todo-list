@@ -3,17 +3,68 @@ body {
   background-color: rgb(243, 243, 243);
 }
 
-.custom-select {
-  width: 30%;
-  font-size: large;
+.collection-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
 }
 
-.json-title {
-  margin-bottom: 0.56rem;
+.collection-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.5rem;
+  background: #fff;
 }
 
-.template-title {
-  margin-bottom: 0.56rem;
+.collection-panel h2,
+.task-workspace h2 {
+  font-size: 1.25rem;
+}
+
+.collection-code {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 12rem;
+  overflow: auto;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 1px solid #adb5bd;
+  border-radius: 0.375rem;
+  background: #f8f9fa;
+  color: #212529;
+  font: 0.875rem/1.5 ui-monospace, Consolas, monospace;
+}
+
+textarea.collection-code {
+  resize: vertical;
+}
+
+.collection-code:focus-visible {
+  outline: 2px solid #0a58ca;
+  outline-offset: 2px;
+}
+
+.collection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.collection-error {
+  color: #842029;
+}
+
+.collection-error:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 48rem) {
+  .collection-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .create-todo-list-btn {
@@ -38,10 +89,4 @@ input[type='checkbox'] {
 
 .remove-todo-list-item:hover {
   opacity: 0.7;
-}
-
-.code-block {
-  border: 1px solid rgba(0, 0, 0, 0.7);
-  padding: 0.5rem;
-  max-height: 16rem;
 }

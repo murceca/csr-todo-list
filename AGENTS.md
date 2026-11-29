@@ -6,9 +6,9 @@ This repository is a static, client-side to-do list manager and template-engine 
 
 ## Repository map
 
-- `index.html` is the browser entry point and loads Bootstrap and the template engines from CDNs. `main.css` contains app styles.
+- `index.html` contains the shared JSON and template panels and loads Bootstrap and the template engines from CDNs. `main.css` contains app styles.
 - `javascript/main.js` starts the app, handles delegated DOM events, and coordinates persistence and rendering.
-- `javascript/render.js` fetches the selected template and renders the collection. `javascript/ui-helpers.js` contains list index lookup and Handlebars helpers.
+- `javascript/render.js` loads the selected template and renders the task list. `javascript/ui-helpers.js` contains list index lookup.
 - `javascript/storage.js` reads and writes browser storage and defines the sample data.
 - `templates/` contains one collection template per renderer.
 - `.eslintrc.js` is the legacy ESLint config. There is no package manifest or build command. `tests/` contains Node.js tests for JSON validation.
@@ -29,5 +29,5 @@ For UI or state changes, check the affected flows in a browser and inspect the c
 ## Modernization starting points
 
 1. Evaluate a browser-compatible adapter for the retained Pug template before returning it to the selector.
-2. Move the JSON editor and template controls above the task workspace while preserving pending drafts.
+2. Improve keyboard task editing and list controls.
 3. Establish reproducible linting and automated browser smoke checks as dependencies and tooling are modernized.
