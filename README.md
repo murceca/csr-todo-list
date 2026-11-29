@@ -2,6 +2,8 @@
 
 A browser-based to-do list manager that demonstrates client-side rendering with multiple template engines. Create and remove lists and items, edit the collection as JSON, and inspect the source of the selected template. The app stores the collection in your browser using `localStorage`.
 
+The app is hosted on [GitHub Pages](https://murceca.github.io/csr-todo-list/). Changes to asset paths or build tooling must remain compatible with the `/csr-todo-list/` base path.
+
 ## Run locally
 
 With Python 3 installed, run this command from the repository root:
