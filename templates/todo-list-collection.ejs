@@ -22,8 +22,10 @@
       <% }) %>
     </ul>
     <footer class="todo-list-footer">
-      <button type="button" class="button button-quiet" data-todo-list-id="<%= todoListId %>"
-        data-action="create-todo-list-item"><span aria-hidden="true">+</span> Add task</button>
+      <form class="task-entry" data-task-entry data-todo-list-id="<%= todoListId %>">
+        <input type="text" name="taskText" data-model="task-draft" aria-label="New task" placeholder="Add a task…" required>
+        <button type="submit" class="button button-quiet">Add task</button>
+      </form>
     </footer>
   </article>
 <% }) %>

@@ -1,7 +1,7 @@
-import storage from './storage.js?v=2';
-import loadRenderer, { renderingOptions } from './render.js?v=2';
-import { getTodoListId } from './ui-helpers.js?v=2';
-import { parseCollection } from './collection-json.js?v=2';
+import storage from './storage.js?v=3';
+import loadRenderer, { renderingOptions } from './render.js?v=3';
+import { getTodoListId } from './ui-helpers.js?v=3';
+import { parseCollection } from './collection-json.js?v=3';
 
 let renderingEngine;
 let activeRenderer;
@@ -10,6 +10,7 @@ const { collection, loadError } = storage.getData();
 let todoListCollection = collection;
 let collectionRevision = 0;
 let draftRevision;
+const taskDrafts = new WeakMap();
 
 const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
 
@@ -42,6 +43,10 @@ const findItem = (target) => {
 const showCollection = (html) => {
   const container = document.querySelector('#todo-list-collection-container');
   container.innerHTML = html;
+  for (const form of container.querySelectorAll('[data-task-entry]')) {
+    const list = todoListCollection[getTodoListId(form)];
+    form.elements.taskText.value = taskDrafts.get(list) ?? '';
+  }
 };
 
 const switchRenderer = async (engine) => {
@@ -95,12 +100,6 @@ const attachEvents = () => {
     if (action === 'create-todo-list') {
       todoListCollection.push({ name: 'New List', items: [] });
       nextFocus = `[data-model="todo-list-name"][data-todo-list-id="${todoListCollection.length - 1}"]`;
-    } else if (action === 'create-todo-list-item') {
-      const listId = getTodoListId(target);
-      const todoList = todoListCollection[listId];
-      if (!todoList) return;
-      todoList.items.push({ text: 'New item', checked: false });
-      nextFocus = `.todo-list:nth-child(${listId + 1}) [data-item-index="${todoList.items.length - 1}"] [data-model="todo-item-text"]`;
     } else if (action === 'remove-todo-list' || action === 'remove-todo-list-item') {
       const listName = target.closest('.todo-list')?.querySelector('[data-model="todo-list-name"]');
       if (!listName) return;
@@ -116,7 +115,7 @@ const attachEvents = () => {
         const itemId = Number(todoListItemId);
         if (!Number.isInteger(itemId) || itemId < 0 || itemId >= todoList.items.length) return;
         todoList.items.splice(itemId, 1);
-        nextFocus = `[data-action="create-todo-list-item"][data-todo-list-id="${listId}"]`;
+        nextFocus = `[data-task-entry][data-todo-list-id="${listId}"] [name="taskText"]`;
       }
     } else if (model === 'reset-json') {
       draftRevision = undefined;
@@ -145,11 +144,50 @@ const attachEvents = () => {
     if (restoreFocus && nextFocus) document.querySelector(nextFocus)?.focus();
   });
 
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!form.matches('[data-task-entry]')) return;
+    event.preventDefault();
+
+    const listId = getTodoListId(form);
+    const list = todoListCollection[listId];
+    if (!list) return;
+
+    const input = form.elements.taskText;
+    const text = input.value.trim();
+    if (!text) {
+      input.setCustomValidity('Enter a task before adding it.');
+      input.reportValidity();
+      return;
+    }
+
+    taskDrafts.delete(list);
+    list.items.push({ text, checked: false });
+    updateUI();
+    document.querySelector(`[data-task-entry][data-todo-list-id="${listId}"] [name="taskText"]`)?.focus();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const input = event.target;
+    if (event.key !== 'Escape' || event.isComposing || input.dataset.model !== 'task-draft') return;
+
+    const list = todoListCollection[getTodoListId(input.form)];
+    taskDrafts.delete(list);
+    input.value = '';
+    input.setCustomValidity('');
+  });
+
   document.addEventListener('input', (event) => {
     const target = event.target;
     const model = target.dataset.model;
     if (model === 'todo-list-collection-json') {
       draftRevision ??= collectionRevision;
+      return;
+    }
+    if (model === 'task-draft') {
+      const list = todoListCollection[getTodoListId(target.form)];
+      if (list) taskDrafts.set(list, target.value);
+      target.setCustomValidity('');
       return;
     }
     if (model === 'todo-list-name') {

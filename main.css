@@ -24,6 +24,7 @@ body {
 
 button,
 select,
+input,
 textarea { font: inherit; }
 
 button,
@@ -252,7 +253,28 @@ textarea.collection-code { resize: vertical; }
 
 .todo-list-footer {
   margin-top: auto;
-  padding-top: 0.5rem;
+  padding-top: 0.625rem;
+}
+
+.task-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.task-entry input {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.task-entry input::placeholder {
+  color: var(--muted);
 }
 
 .empty-state {
