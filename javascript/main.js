@@ -1,16 +1,52 @@
 import storage from './storage.js';
-import render from './render.js';
+import loadRenderer from './render.js';
 import { getTodoListId } from './ui-helpers.js';
 
 let renderingEngine;
+let activeRenderer;
+let requestedEngine;
+let rendererRequest = 0;
 let todoListCollection = storage.getData();
+
+const showCollection = (html) => {
+  const container = document.querySelector('#todo-list-collection-container');
+  container.innerHTML = html;
+  const selector = container.querySelector('[data-model="rendering-engine"]');
+  selector.value = requestedEngine;
+};
+
+const switchRenderer = async (engine) => {
+  const request = ++rendererRequest;
+  requestedEngine = engine;
+  const errorMessage = document.querySelector('#renderer-error');
+  errorMessage.textContent = '';
+
+  try {
+    const renderer = await loadRenderer(engine);
+    if (request !== rendererRequest) return;
+
+    showCollection(renderer(todoListCollection));
+    activeRenderer = renderer;
+    renderingEngine = engine;
+  } catch (error) {
+    if (request !== rendererRequest) return;
+
+    requestedEngine = renderingEngine;
+    const selector = document.querySelector('[data-model="rendering-engine"]');
+    if (selector) selector.value = renderingEngine;
+    errorMessage.textContent = selector
+      ? 'Could not switch templates. The previous renderer is still active.'
+      : 'Could not load the to-do list. Reload the page to try again.';
+    console.error(error);
+  }
+};
 
 /**
  * Updates browsers storage and re-renders To-Do lists using selected template engine
  */
 const updateUI = () => {
   storage.updateData(todoListCollection);
-  render(todoListCollection, '#todo-list-collection-container', renderingEngine);
+  showCollection(activeRenderer(todoListCollection));
 };
 
 /**
@@ -69,15 +105,14 @@ const attachEvents = () => {
     const dataModel = target.getAttribute('data-model');
 
     if (dataModel === 'rendering-engine') {
-      renderingEngine = event.target.value;
-      updateUI();
+      switchRenderer(target.value);
     }
   });
 };
 
 const initialize = () => {
   attachEvents();
-  updateUI();
+  switchRenderer('ejs');
 };
 
 if (document.readyState === 'loading') {

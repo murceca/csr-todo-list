@@ -4,12 +4,12 @@ const availableRenderingOptions = {
   ejs: {
     name: 'EJS',
     file: './templates/todo-list-collection.ejs',
-    render: ejs.render
+    render: (template, data) => ejs.render(template, data)
   },
   nunjucks: {
     name: 'Nunjucks',
     file: './templates/todo-list-collection.nunjucks',
-    render: nunjucks.renderString
+    render: (template, data) => nunjucks.renderString(template, data)
   },
   handlebars: {
     name: 'Handlebars',
@@ -17,15 +17,6 @@ const availableRenderingOptions = {
     render: (templateString, data) => {
       initHandlebarsHelpers();
       const template = Handlebars.compile(templateString);
-      return template(data);
-    }
-  },
-  pug: {
-    name: 'Pug',
-    file: './templates/todo-list-collection.pug',
-    render: (templateString, data) => {
-      const pug = require('pug');
-      const template = pug.compile(templateString);
       return template(data);
     }
   }
@@ -50,32 +41,22 @@ const collectRenderingOptionsInfo = (activeRenderingEngine) => {
 };
 
 /**
- * Renders the collection of the To-Do lists into the specified HTML container.
- * @param {Array} todoListCollection The collection of the To-Do lists.
- * @param {HTMLElement, string} container The HTML element, in which we should put all rendered To-Do lists.
- * @param {string} renderingEngine The name of the active rendering engine (e.g. "ejs", "nunjucks", etc).
+ * Loads a template and returns a function that renders the latest collection.
  */
-const render = (todoListCollection, container, renderingEngine='ejs') => {
+const loadRenderer = async (renderingEngine) => {
   const activeRenderingOption = availableRenderingOptions[renderingEngine];
-  fetch(activeRenderingOption.file)
-    .then(async response => {
-      if (response?.ok) {
-        const template = await response.text();
-        const html = activeRenderingOption.render(template, {
-          todoListCollection,
-          template,
-          renderingOptions: collectRenderingOptionsInfo(renderingEngine)
-        });
-        document.querySelector(container).innerHTML = html;
-      } else {
-        console.error(`Can't fetch the "${activeRenderingOption.file}" template!`);
-      }
-    })
-    .catch(error => {
-      console.error(
-        `Error during fetching the "${activeRenderingOption.file}" template: ${error}`
-      );
+  const response = await fetch(activeRenderingOption.file);
+  if (!response.ok) {
+    throw new Error(`Could not load ${activeRenderingOption.file} (HTTP ${response.status})`);
+  }
+
+  const template = await response.text();
+  const renderingOptions = collectRenderingOptionsInfo(renderingEngine);
+  return (todoListCollection) => activeRenderingOption.render(template, {
+    todoListCollection,
+    template,
+    renderingOptions
   });
 };
 
-export default render;
+export default loadRenderer;

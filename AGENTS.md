@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This repository is a static, client-side to-do list manager and template-engine demo. The UI includes a JSON editor and a preview of the selected template. EJS is the default renderer. The renderer selector also lists Nunjucks, Handlebars, and Pug.
+This repository is a static, client-side to-do list manager and template-engine demo. The UI includes a JSON editor and a preview of the selected template. EJS is the default renderer. The renderer selector also lists Nunjucks and Handlebars.
 
 ## Repository map
 
@@ -28,6 +28,6 @@ For UI or state changes, check the affected flows in a browser and inspect the c
 
 ## Modernization starting points
 
-1. Verify renderer support in the browser. Pug currently calls CommonJS `require()` from a native browser module. Ensure rapid renderer switches leave the latest selection visible.
+1. Evaluate a browser-compatible adapter for the retained Pug template before returning it to the selector.
 2. Validate saved and manually entered JSON before replacing the collection. Persist list renames, item text edits, and checkbox changes, and verify them after reload.
 3. Establish reproducible linting and automated browser smoke checks as dependencies and tooling are modernized.

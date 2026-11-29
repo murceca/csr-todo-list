@@ -12,6 +12,10 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8000/`. The app loads its styles and template engines from CDNs, so the browser needs network access.
 
+## Rendering templates
+
+The selector offers EJS (the default), Nunjucks, and Handlebars. If a switch fails, the app keeps the previous view and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
+
 ## Browser smoke checks
 
 Use a test browser profile and open the developer console. Record the browser and renderer when a check fails.
@@ -20,4 +24,4 @@ Use a test browser profile and open the developer console. Record the browser an
 2. Create and delete a list and an item. Confirm each click changes the collection once. Click outside a list and check the console for errors.
 3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
-5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active.
+5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous view stays visible and the selector is restored.
