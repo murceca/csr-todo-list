@@ -28,7 +28,6 @@ For UI or state changes, check the affected flows in a browser and inspect the c
 
 ## Modernization starting points
 
-1. Make initialization run once and guard delegated handlers before querying list-specific DOM. Item removal currently queries the nearest list before checking the action, so unrelated clicks can throw.
+1. Verify renderer support in the browser. Pug currently calls CommonJS `require()` from a native browser module. Ensure rapid renderer switches leave the latest selection visible.
 2. Validate saved and manually entered JSON before replacing the collection. Persist list renames, item text edits, and checkbox changes, and verify them after reload.
-3. Verify renderer support in the browser. Pug currently calls CommonJS `require()` from a native browser module. Ensure rapid renderer switches leave the latest selection visible.
-4. Document setup in `README.md` and establish reproducible linting and browser smoke checks as dependencies and tooling are modernized.
+3. Establish reproducible linting and automated browser smoke checks as dependencies and tooling are modernized.
