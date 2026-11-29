@@ -7,12 +7,35 @@ let activeRenderer;
 let requestedEngine;
 let rendererRequest = 0;
 let todoListCollection = storage.getData();
+let jsonDraft;
+
+const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
+
+const persistCollection = () => {
+  const saved = storage.updateData(todoListCollection);
+  document.querySelector('#storage-error').textContent = saved
+    ? ''
+    : 'Could not save to browser storage. Your latest changes are only available in this tab.';
+};
+
+const syncJsonEditor = () => {
+  const editor = jsonEditor();
+  editor.textContent = jsonDraft ?? JSON.stringify(todoListCollection, null, 2);
+};
+
+const findItem = (target) => {
+  const row = target.closest('[data-item-index]');
+  const name = target.closest('.todo-list')?.querySelector('[data-model="todo-list-name"]');
+  if (!row || !name) return;
+  return todoListCollection[getTodoListId(name)]?.items[row.dataset.itemIndex];
+};
 
 const showCollection = (html) => {
   const container = document.querySelector('#todo-list-collection-container');
   container.innerHTML = html;
   const selector = container.querySelector('[data-model="rendering-engine"]');
   selector.value = requestedEngine;
+  syncJsonEditor();
 };
 
 const switchRenderer = async (engine) => {
@@ -45,7 +68,7 @@ const switchRenderer = async (engine) => {
  * Updates browsers storage and re-renders To-Do lists using selected template engine
  */
 const updateUI = () => {
-  storage.updateData(todoListCollection);
+  persistCollection();
   showCollection(activeRenderer(todoListCollection));
 };
 
@@ -83,8 +106,8 @@ const attachEvents = () => {
         todoList.items.splice(itemId, 1);
       }
     } else if (model === 'save-json') {
-      const editor = document.querySelector('[data-model="todo-list-collection-json"]');
-      todoListCollection = JSON.parse(editor.innerText);
+      todoListCollection = JSON.parse(jsonEditor().innerText);
+      jsonDraft = undefined;
     } else {
       return;
     }
@@ -94,10 +117,23 @@ const attachEvents = () => {
 
   document.addEventListener('input', (event) => {
     const target = event.target;
-    if (target.getAttribute('data-model') === 'todo-list-name') {
-      const todoListId = getTodoListId(target);
-      todoListCollection[todoListId].name = target.textContent;
+    const model = target.dataset.model;
+    if (model === 'todo-list-collection-json') {
+      jsonDraft = target.innerText;
+      return;
     }
+    if (model === 'todo-list-name') {
+      const todoListId = getTodoListId(target);
+      todoListCollection[todoListId].name = target.innerText;
+    } else if (model === 'todo-item-text') {
+      const item = findItem(target);
+      if (!item) return;
+      item.text = target.innerText;
+    } else {
+      return;
+    }
+    persistCollection();
+    if (jsonDraft === undefined) syncJsonEditor();
   });
 
   document.addEventListener('change', function (event) {
@@ -106,6 +142,12 @@ const attachEvents = () => {
 
     if (dataModel === 'rendering-engine') {
       switchRenderer(target.value);
+    } else if (dataModel === 'todo-item-checked') {
+      const item = findItem(target);
+      if (!item) return;
+      item.checked = target.checked;
+      persistCollection();
+      if (jsonDraft === undefined) syncJsonEditor();
     }
   });
 };

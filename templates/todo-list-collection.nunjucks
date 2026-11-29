@@ -37,10 +37,10 @@
     <div class="todo-list-items col-12">
       <div class="row">
         {% for item in todoList.items %}
-          <div class="col-12">
-            <span contenteditable="true">{{ item.text }}</span>
+          <div class="col-12" data-item-index="{{ loop.index0 }}">
+            <span contenteditable="plaintext-only" data-model="todo-item-text">{{ item.text }}</span>
             <input {% if item.checked %}checked{% endif %}
-              type="checkbox">
+              type="checkbox" data-model="todo-item-checked">
             <span class="remove-todo-list-item"
                   data-action="remove-todo-list-item"
                   data-todo-list-item-id="{{ loop.index0 }}">

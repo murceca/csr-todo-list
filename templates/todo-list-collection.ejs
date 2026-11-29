@@ -36,9 +36,9 @@
   <div class="todo-list-items col-12">
     <div class="row">
       <% todoList.items.forEach((item, index) => { %>
-      <div class="col-12">
-        <span contenteditable="true"><%= item.text %></span>
-        <input <% if (item.checked) { %>checked<% } %> type="checkbox">
+      <div class="col-12" data-item-index="<%= index %>">
+        <span contenteditable="plaintext-only" data-model="todo-item-text"><%= item.text %></span>
+        <input <% if (item.checked) { %>checked<% } %> type="checkbox" data-model="todo-item-checked">
         <span class="remove-todo-list-item" 
               data-action="remove-todo-list-item"
               data-todo-list-item-id="<%= index %>">

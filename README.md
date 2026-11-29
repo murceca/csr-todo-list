@@ -16,6 +16,10 @@ Open `http://127.0.0.1:8000/`. The app loads its styles and template engines fro
 
 The selector offers EJS (the default), Nunjucks, and Handlebars. If a switch fails, the app keeps the previous view and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
 
+## Editing tasks
+
+List names, item text, and checkbox changes save as you edit. If browser storage is unavailable, the app shows a warning and keeps the latest changes in memory for the current tab.
+
 ## Browser smoke checks
 
 Use a test browser profile and open the developer console. Record the browser and renderer when a check fails.

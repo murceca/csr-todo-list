@@ -36,10 +36,10 @@
     <div class="todo-list-items col-12">
       <div class="row">
         {{#items}}
-          <div class="col-12">
-            <span contenteditable="true">{{text}}</span>
+          <div class="col-12" data-item-index="{{@index}}">
+            <span contenteditable="plaintext-only" data-model="todo-item-text">{{text}}</span>
             <input {{#if checked}}checked{{/if}}
-              type="checkbox">
+              type="checkbox" data-model="todo-item-checked">
             <span class="remove-todo-list-item"
                   data-action="remove-todo-list-item"
                   data-todo-list-item-id="{{@index}}">

@@ -59,8 +59,10 @@ const getData = () => {
 const updateData = (todoListCollection) => {
   try {
     localStorage.setItem('todoListCollection', JSON.stringify(todoListCollection));
+    return true;
   } catch(error) {
     console.error(error);
+    return false;
   }
 };
 

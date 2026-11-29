@@ -19,9 +19,9 @@ each todoList, todoListId in todoListCollection
     .todo-list-items.col-12
       .row
         each item, index in todoList.items
-          .col-12
-            span(contenteditable="true")= item.text
-            input(type="checkbox", checked=item.checked)
+          .col-12(data-item-index=index)
+            span(contenteditable="plaintext-only", data-model="todo-item-text")= item.text
+            input(type="checkbox", checked=item.checked, data-model="todo-item-checked")
             span.remove-todo-list-item(data-action="remove-todo-list-item", data-todo-list-item-id=index) &#10006;
     .col-12
       button.create-todo-list-item-btn.btn.btn-dark.mt-3(data-todo-list-id=todoListId, data-action="create-todo-list-item") New item
