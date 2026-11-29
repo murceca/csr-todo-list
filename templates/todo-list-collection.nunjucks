@@ -67,9 +67,10 @@
     <p class="h3 text-center json-title">
       To-Do Lists JSON:
       <button class="btn btn-dark save-json" data-model="save-json">Save</button>
+      <button class="btn btn-outline-dark" data-model="reset-json">Reset draft</button>
     </p>
     <pre class="code-block"
-      contenteditable="true"
+      contenteditable="plaintext-only"
       data-model="todo-list-collection-json">{{ todoListCollection | dump(2) }}</pre>
   </div>
   <div class="col-md-6">

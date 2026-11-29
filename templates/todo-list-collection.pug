@@ -32,7 +32,8 @@ hr
     p.h3.text-center.json-title
       | To-Do Lists JSON:
       button.save-json.btn.btn-dark(data-model="save-json") Save
-    pre.code-block(contenteditable="true", data-model="todo-list-collection-json")
+      button.btn.btn-outline-dark(data-model="reset-json") Reset draft
+    pre.code-block(contenteditable="plaintext-only", data-model="todo-list-collection-json")
       | #{JSON.stringify(todoListCollection, null, 2)}
   .col-md-6
     p.h3.text-center.template-title

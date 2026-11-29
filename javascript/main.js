@@ -1,17 +1,22 @@
 import storage from './storage.js';
 import loadRenderer from './render.js';
 import { getTodoListId } from './ui-helpers.js';
+import { parseCollection } from './collection-json.js';
 
 let renderingEngine;
 let activeRenderer;
 let requestedEngine;
 let rendererRequest = 0;
-let todoListCollection = storage.getData();
+const { collection, loadError } = storage.getData();
+let todoListCollection = collection;
+let collectionRevision = 0;
 let jsonDraft;
+let draftRevision;
 
 const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
 
 const persistCollection = () => {
+  collectionRevision++;
   const saved = storage.updateData(todoListCollection);
   document.querySelector('#storage-error').textContent = saved
     ? ''
@@ -21,6 +26,10 @@ const persistCollection = () => {
 const syncJsonEditor = () => {
   const editor = jsonEditor();
   editor.textContent = jsonDraft ?? JSON.stringify(todoListCollection, null, 2);
+};
+
+const setJsonError = (message) => {
+  document.querySelector('#json-error').textContent = message;
 };
 
 const findItem = (target) => {
@@ -80,7 +89,7 @@ const attachEvents = () => {
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
 
-    const target = event.target.closest('[data-action], [data-model="save-json"]');
+    const target = event.target.closest('[data-action], [data-model="save-json"], [data-model="reset-json"]');
     if (!target) return;
 
     const { action, model, todoListItemId } = target.dataset;
@@ -105,9 +114,25 @@ const attachEvents = () => {
         if (!Number.isInteger(itemId) || itemId < 0 || itemId >= todoList.items.length) return;
         todoList.items.splice(itemId, 1);
       }
-    } else if (model === 'save-json') {
-      todoListCollection = JSON.parse(jsonEditor().innerText);
+    } else if (model === 'reset-json') {
       jsonDraft = undefined;
+      setJsonError('');
+      syncJsonEditor();
+      return;
+    } else if (model === 'save-json') {
+      if (jsonDraft === undefined) return;
+      if (draftRevision !== collectionRevision) {
+        setJsonError('The collection changed since you started editing. Copy your draft before resetting it to the latest collection.');
+        return;
+      }
+      try {
+        todoListCollection = parseCollection(jsonDraft);
+      } catch (error) {
+        setJsonError(error.message);
+        return;
+      }
+      jsonDraft = undefined;
+      setJsonError('');
     } else {
       return;
     }
@@ -119,6 +144,7 @@ const attachEvents = () => {
     const target = event.target;
     const model = target.dataset.model;
     if (model === 'todo-list-collection-json') {
+      if (jsonDraft === undefined) draftRevision = collectionRevision;
       jsonDraft = target.innerText;
       return;
     }
@@ -153,6 +179,9 @@ const attachEvents = () => {
 };
 
 const initialize = () => {
+  if (loadError) {
+    document.querySelector('#storage-error').textContent = 'Could not load the saved collection. Sample lists are shown.';
+  }
   attachEvents();
   switchRenderer('ejs');
 };
