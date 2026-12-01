@@ -217,6 +217,23 @@ textarea.collection-code { resize: vertical; }
   outline-offset: 2px;
 }
 
+.undo-banner {
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.875rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+
+.undo-banner[hidden] { display: none; }
+
 .task-workspace-header h2 {
   font: 400 1.875rem/1.2 Georgia, serif;
   letter-spacing: -0.035em;

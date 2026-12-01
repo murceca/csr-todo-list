@@ -1,7 +1,7 @@
-import storage from './storage.js?v=4';
-import loadRenderer, { renderingOptions } from './render.js?v=4';
-import { getTodoListId } from './ui-helpers.js?v=4';
-import { parseCollection } from './collection-json.js?v=4';
+import storage from './storage.js?v=5';
+import loadRenderer, { renderingOptions } from './render.js?v=5';
+import { getTodoListId } from './ui-helpers.js?v=5';
+import { parseCollection } from './collection-json.js?v=5';
 
 let renderingEngine;
 let activeRenderer;
@@ -11,6 +11,7 @@ let todoListCollection = collection;
 let collectionRevision = 0;
 let draftRevision;
 let taskFilter = 'all';
+let pendingUndo = null;
 const taskDrafts = new WeakMap();
 
 const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
@@ -33,6 +34,35 @@ const syncJsonEditor = () => {
 const setJsonError = (message) => {
   document.querySelector('#json-error').textContent = message;
 };
+
+const formatUndoLabel = (text, fallback) => {
+  const trimmed = text.trim();
+  if (!trimmed) return fallback;
+  return trimmed.length > 40 ? `"${trimmed.slice(0, 39)}…"` : `"${trimmed}"`;
+};
+
+const syncUndoBanner = () => {
+  const banner = document.querySelector('[data-undo-banner]');
+  const message = document.querySelector('[data-undo-message]');
+  if (!pendingUndo) {
+    banner.hidden = true;
+    message.textContent = '';
+    return;
+  }
+
+  message.textContent = pendingUndo.type === 'list'
+    ? `Deleted list ${formatUndoLabel(pendingUndo.list.name, 'Untitled list')}.`
+    : `Deleted task ${formatUndoLabel(pendingUndo.item.text, 'Untitled item')}.`;
+  banner.hidden = false;
+};
+
+const clearUndo = () => {
+  pendingUndo = null;
+  syncUndoBanner();
+};
+
+const findCardByListId = (listId) =>
+  document.querySelector(`[data-task-entry][data-todo-list-id="${listId}"]`)?.closest('.todo-list');
 
 const findItem = (target) => {
   const row = target.closest('[data-item-index]');
@@ -133,13 +163,39 @@ const attachEvents = () => {
       if (!todoList) return;
 
       if (action === 'remove-todo-list') {
-        todoListCollection.splice(listId, 1);
+        const [removedList] = todoListCollection.splice(listId, 1);
+        pendingUndo = { type: 'list', list: removedList, index: listId };
+        syncUndoBanner();
         nextFocus = '[data-action="create-todo-list"]';
       } else {
         const itemId = Number(todoListItemId);
         if (!Number.isInteger(itemId) || itemId < 0 || itemId >= todoList.items.length) return;
-        todoList.items.splice(itemId, 1);
+        const [removedItem] = todoList.items.splice(itemId, 1);
+        pendingUndo = { type: 'item', list: todoList, item: removedItem, index: itemId };
+        syncUndoBanner();
         nextFocus = `[data-task-entry][data-todo-list-id="${listId}"] [name="taskText"]`;
+      }
+    } else if (action === 'undo-delete') {
+      if (!pendingUndo) return;
+      const undo = pendingUndo;
+      clearUndo();
+
+      if (undo.type === 'list') {
+        const insertIndex = Math.min(undo.index, todoListCollection.length);
+        todoListCollection.splice(insertIndex, 0, undo.list);
+        nextFocus = `[data-model="todo-list-name"][data-todo-list-id="${insertIndex}"]`;
+      } else {
+        const listId = todoListCollection.indexOf(undo.list);
+        if (listId === -1) return;
+        const insertIndex = Math.min(undo.index, undo.list.items.length);
+        undo.list.items.splice(insertIndex, 0, undo.item);
+        nextFocus = () => {
+          const card = findCardByListId(listId);
+          const restoredRow = card?.querySelector(`.todo-item[data-item-index="${insertIndex}"]`);
+          return restoredRow && !restoredRow.hidden
+            ? restoredRow.querySelector('[data-model="todo-item-checked"]')
+            : card?.querySelector('[name="taskText"]');
+        };
       }
     } else if (model === 'reset-json') {
       draftRevision = undefined;
@@ -154,6 +210,7 @@ const attachEvents = () => {
       }
       try {
         todoListCollection = parseCollection(jsonEditor().value);
+        clearUndo();
       } catch (error) {
         setJsonError(error.message);
         return;
@@ -165,7 +222,10 @@ const attachEvents = () => {
     }
 
     updateUI();
-    if (restoreFocus && nextFocus) document.querySelector(nextFocus)?.focus();
+    if (restoreFocus && nextFocus) {
+      const focusEl = typeof nextFocus === 'function' ? nextFocus() : document.querySelector(nextFocus);
+      focusEl?.focus();
+    }
   });
 
   document.addEventListener('submit', (event) => {

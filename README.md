@@ -28,6 +28,8 @@ Use **New list** in the task toolbar. To add a task, type into the field at the 
 
 Each list shows its completion count. Use **All**, **Active**, or **Completed** to filter the visible tasks across lists. The count always covers the entire list.
 
+Deleting a task or list shows an **Undo** banner for the most recent deletion. Selecting **Undo** restores it to its original position (including completion state) while keeping any edits or additions made after the deletion. Applying JSON clears any pending undo.
+
 ## Editing the collection as JSON
 
 The **JSON** and **Rendering Template** panels sit above the task lists. Drag the handle at the bottom-right corner of the JSON editor to resize it. When the panels are side by side, the template source follows the editor's height. When the panels stack on narrow screens, only the JSON editor resizes.
@@ -47,5 +49,6 @@ Use a test browser profile and open the developer console. Record the browser an
 5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous view stays visible and the selector is restored.
 6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Resize the JSON editor and check that the template source follows its height on desktop. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
 7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All** and confirm the expected tasks remain.
+8. Delete a task (including the last task in a list) and a list, then select **Undo** and verify each returns to its original position with its completion state, completion count, focus, and persistence after reload. Edit or add tasks before selecting **Undo** and confirm those changes are kept. Delete a task under an active filter, select **Undo**, and verify the count and visibility. Finally, delete an item, apply valid JSON, and confirm the **Undo** banner clears.
 
 Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.
