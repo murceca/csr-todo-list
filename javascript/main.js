@@ -1,7 +1,7 @@
-import storage from './storage.js';
-import loadRenderer, { renderingOptions } from './render.js';
-import { getTodoListId } from './ui-helpers.js';
-import { parseCollection } from './collection-json.js';
+import storage from './storage.js?v=4';
+import loadRenderer, { renderingOptions } from './render.js?v=4';
+import { getTodoListId } from './ui-helpers.js?v=4';
+import { parseCollection } from './collection-json.js?v=4';
 
 let renderingEngine;
 let activeRenderer;
@@ -10,6 +10,8 @@ const { collection, loadError } = storage.getData();
 let todoListCollection = collection;
 let collectionRevision = 0;
 let draftRevision;
+let taskFilter = 'all';
+const taskDrafts = new WeakMap();
 
 const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
 
@@ -39,9 +41,36 @@ const findItem = (target) => {
   return todoListCollection[getTodoListId(name)]?.items[row.dataset.itemIndex];
 };
 
+const updateTaskView = (card) => {
+  const rows = card.querySelectorAll('.todo-item');
+  let completed = 0;
+  let visible = 0;
+  for (const row of rows) {
+    const checked = row.querySelector('[data-model="todo-item-checked"]').checked;
+    if (checked) completed++;
+    row.hidden = (taskFilter === 'active' && checked) || (taskFilter === 'completed' && !checked);
+    if (!row.hidden) visible++;
+  }
+
+  const progress = card.querySelector('[data-task-progress]');
+  const summary = `${completed} of ${rows.length} completed`;
+  if (progress.textContent !== summary) progress.textContent = summary;
+
+  const empty = card.querySelector('[data-task-empty]');
+  empty.hidden = visible > 0;
+  if (!empty.hidden) {
+    empty.textContent = taskFilter === 'all' ? 'No tasks yet.' : `No ${taskFilter} tasks.`;
+  }
+};
+
 const showCollection = (html) => {
   const container = document.querySelector('#todo-list-collection-container');
   container.innerHTML = html;
+  for (const form of container.querySelectorAll('[data-task-entry]')) {
+    const list = todoListCollection[getTodoListId(form)];
+    form.elements.taskText.value = taskDrafts.get(list) ?? '';
+  }
+  container.querySelectorAll('.todo-list').forEach(updateTaskView);
 };
 
 const switchRenderer = async (engine) => {
@@ -95,12 +124,6 @@ const attachEvents = () => {
     if (action === 'create-todo-list') {
       todoListCollection.push({ name: 'New List', items: [] });
       nextFocus = `[data-model="todo-list-name"][data-todo-list-id="${todoListCollection.length - 1}"]`;
-    } else if (action === 'create-todo-list-item') {
-      const listId = getTodoListId(target);
-      const todoList = todoListCollection[listId];
-      if (!todoList) return;
-      todoList.items.push({ text: 'New item', checked: false });
-      nextFocus = `.todo-list:nth-child(${listId + 1}) [data-item-index="${todoList.items.length - 1}"] [data-model="todo-item-text"]`;
     } else if (action === 'remove-todo-list' || action === 'remove-todo-list-item') {
       const listName = target.closest('.todo-list')?.querySelector('[data-model="todo-list-name"]');
       if (!listName) return;
@@ -116,7 +139,7 @@ const attachEvents = () => {
         const itemId = Number(todoListItemId);
         if (!Number.isInteger(itemId) || itemId < 0 || itemId >= todoList.items.length) return;
         todoList.items.splice(itemId, 1);
-        nextFocus = `[data-action="create-todo-list-item"][data-todo-list-id="${listId}"]`;
+        nextFocus = `[data-task-entry][data-todo-list-id="${listId}"] [name="taskText"]`;
       }
     } else if (model === 'reset-json') {
       draftRevision = undefined;
@@ -145,11 +168,50 @@ const attachEvents = () => {
     if (restoreFocus && nextFocus) document.querySelector(nextFocus)?.focus();
   });
 
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!form.matches('[data-task-entry]')) return;
+    event.preventDefault();
+
+    const listId = getTodoListId(form);
+    const list = todoListCollection[listId];
+    if (!list) return;
+
+    const input = form.elements.taskText;
+    const text = input.value.trim();
+    if (!text) {
+      input.setCustomValidity('Enter a task before adding it.');
+      input.reportValidity();
+      return;
+    }
+
+    taskDrafts.delete(list);
+    list.items.push({ text, checked: false });
+    updateUI();
+    document.querySelector(`[data-task-entry][data-todo-list-id="${listId}"] [name="taskText"]`)?.focus();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const input = event.target;
+    if (event.key !== 'Escape' || event.isComposing || input.dataset.model !== 'task-draft') return;
+
+    const list = todoListCollection[getTodoListId(input.form)];
+    taskDrafts.delete(list);
+    input.value = '';
+    input.setCustomValidity('');
+  });
+
   document.addEventListener('input', (event) => {
     const target = event.target;
     const model = target.dataset.model;
     if (model === 'todo-list-collection-json') {
       draftRevision ??= collectionRevision;
+      return;
+    }
+    if (model === 'task-draft') {
+      const list = todoListCollection[getTodoListId(target.form)];
+      if (list) taskDrafts.set(list, target.value);
+      target.setCustomValidity('');
       return;
     }
     if (model === 'todo-list-name') {
@@ -172,7 +234,10 @@ const attachEvents = () => {
     const target = event.target;
     const dataModel = target.getAttribute('data-model');
 
-    if (dataModel === 'rendering-engine') {
+    if (target.name === 'taskFilter') {
+      taskFilter = target.value;
+      document.querySelectorAll('.todo-list').forEach(updateTaskView);
+    } else if (dataModel === 'rendering-engine') {
       switchRenderer(target.value);
     } else if (dataModel === 'todo-item-checked') {
       const item = findItem(target);
@@ -180,6 +245,14 @@ const attachEvents = () => {
       item.checked = target.checked;
       persistCollection();
       syncJsonEditor();
+      const card = target.closest('.todo-list');
+      const hadFocus = document.activeElement === target;
+      updateTaskView(card);
+      if (hadFocus && target.closest('.todo-item').hidden) {
+        const next = card.querySelector('.todo-item:not([hidden]) [data-model="todo-item-checked"]')
+          ?? card.querySelector('[name="taskText"]');
+        next.focus();
+      }
     }
   });
 };

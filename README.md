@@ -2,6 +2,10 @@
 
 A browser-based to-do list manager that demonstrates client-side rendering with multiple template engines. Create and remove lists and items, edit the collection as JSON, and inspect the source of the selected template. The app stores the collection in your browser using `localStorage`.
 
+The app is hosted on [GitHub Pages](https://murceca.github.io/csr-todo-list/). Changes to asset paths or build tooling must remain compatible with the `/csr-todo-list/` base path.
+
+The app versions its local stylesheet, JavaScript modules, and template requests so browsers can load a consistent set of files after a release.
+
 ## Run locally
 
 With Python 3 installed, run this command from the repository root:
@@ -20,7 +24,9 @@ The selector offers EJS (the default), Nunjucks, and Handlebars. If a switch fai
 
 List names, item text, and checkbox changes save as you edit. If browser storage is unavailable, the app shows a warning and keeps the latest changes in memory for the current tab.
 
-Use **New list** in the task toolbar and **Add task** inside a list card. Completed tasks stay visible with a checked box and crossed-out text.
+Use **New list** in the task toolbar. To add a task, type into the field at the bottom of a list and press Enter or select **Add task**. Escape clears the unfinished entry. After adding a task, focus returns to the field so you can enter another one. Completed tasks stay visible with a checked box and crossed-out text.
+
+Each list shows its completion count. Use **All**, **Active**, or **Completed** to filter the visible tasks across lists. The count always covers the entire list.
 
 ## Editing the collection as JSON
 
@@ -35,10 +41,11 @@ Invalid JSON stays in the editor for correction. Renderer switches preserve draf
 Use a test browser profile and open the developer console. Record the browser and renderer when a check fails.
 
 1. Open the page with fresh storage and confirm the sample lists render. Repeat with an existing collection and confirm it loads.
-2. Create and delete a list and an item. Confirm each click changes the collection once. Click outside a list and check the console for errors.
+2. Create and delete a list and a task. Confirm Enter adds a task once, Escape clears the unfinished entry, and blank entries are ignored. Click outside a list and check the console for errors.
 3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
 5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous view stays visible and the selector is restored.
 6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Resize the JSON editor and check that the template source follows its height on desktop. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
+7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All** and confirm the expected tasks remain.
 
 Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.

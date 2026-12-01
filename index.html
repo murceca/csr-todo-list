@@ -8,7 +8,7 @@
   <title>Client-side rendering To-Do List Manager</title>
   <meta name="description" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="main.css?v=4">
 </head>
 
 <body>
@@ -47,6 +47,12 @@
           <span aria-hidden="true">+</span> New list
         </button>
       </header>
+      <fieldset class="task-filters">
+        <legend class="visually-hidden">Filter tasks</legend>
+        <label><input type="radio" name="taskFilter" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="taskFilter" value="active"><span>Active</span></label>
+        <label><input type="radio" name="taskFilter" value="completed"><span>Completed</span></label>
+      </fieldset>
       <div id="todo-list-collection-container" class="task-grid"></div>
     </section>
   </main>
@@ -56,7 +62,7 @@
     integrity="sha256-k3aSiLPrY//wLUBAa6TS1J9Itw8xV2zcMw7n9iaFbz8=" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" 
     integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="javascript/main.js" type="module" async defer></script>
+  <script src="javascript/main.js?v=4" type="module" async defer></script>
 </body>
 
 </html>
