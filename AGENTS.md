@@ -36,5 +36,5 @@ For UI or state changes, check the affected flows in a browser and inspect the c
 ## Modernization starting points
 
 1. Evaluate a browser-compatible adapter for the retained Pug template before returning it to the selector.
-2. Add completion counts and task filters, then verify edit and delete actions while a list is filtered.
+2. Add undo for deletion and JSON file import and export.
 3. Establish reproducible linting and automated browser smoke checks as dependencies and tooling are modernized.

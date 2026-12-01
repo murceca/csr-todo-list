@@ -10,6 +10,7 @@
       <button type="button" class="button button-icon" data-action="remove-todo-list"
         aria-label="Delete list" title="Delete list">&times;</button>
     </header>
+    <p class="task-progress" data-task-progress></p>
     <ul class="todo-list-items">
       <% todoList.items.forEach((item, index) => { %>
       <li class="todo-item" data-item-index="<%= index %>">
@@ -21,6 +22,7 @@
       </li>
       <% }) %>
     </ul>
+    <p class="task-empty" data-task-empty hidden></p>
     <footer class="todo-list-footer">
       <form class="task-entry" data-task-entry data-todo-list-id="<%= todoListId %>">
         <input type="text" name="taskText" data-model="task-draft" aria-label="New task" placeholder="Add a task…" required>

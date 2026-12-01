@@ -26,6 +26,8 @@ List names, item text, and checkbox changes save as you edit. If browser storage
 
 Use **New list** in the task toolbar. To add a task, type into the field at the bottom of a list and press Enter or select **Add task**. Escape clears the unfinished entry. After adding a task, focus returns to the field so you can enter another one. Completed tasks stay visible with a checked box and crossed-out text.
 
+Each list shows its completion count. Use **All**, **Active**, or **Completed** to filter the visible tasks across lists. The count always covers the entire list.
+
 ## Editing the collection as JSON
 
 The **JSON** and **Rendering Template** panels sit above the task lists. Drag the handle at the bottom-right corner of the JSON editor to resize it. When the panels are side by side, the template source follows the editor's height. When the panels stack on narrow screens, only the JSON editor resizes.
@@ -44,5 +46,6 @@ Use a test browser profile and open the developer console. Record the browser an
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
 5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous view stays visible and the selector is restored.
 6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Resize the JSON editor and check that the template source follows its height on desktop. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
+7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All** and confirm the expected tasks remain.
 
 Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.

@@ -1,7 +1,7 @@
-import storage from './storage.js?v=3';
-import loadRenderer, { renderingOptions } from './render.js?v=3';
-import { getTodoListId } from './ui-helpers.js?v=3';
-import { parseCollection } from './collection-json.js?v=3';
+import storage from './storage.js?v=4';
+import loadRenderer, { renderingOptions } from './render.js?v=4';
+import { getTodoListId } from './ui-helpers.js?v=4';
+import { parseCollection } from './collection-json.js?v=4';
 
 let renderingEngine;
 let activeRenderer;
@@ -10,6 +10,7 @@ const { collection, loadError } = storage.getData();
 let todoListCollection = collection;
 let collectionRevision = 0;
 let draftRevision;
+let taskFilter = 'all';
 const taskDrafts = new WeakMap();
 
 const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
@@ -40,6 +41,28 @@ const findItem = (target) => {
   return todoListCollection[getTodoListId(name)]?.items[row.dataset.itemIndex];
 };
 
+const updateTaskView = (card) => {
+  const rows = card.querySelectorAll('.todo-item');
+  let completed = 0;
+  let visible = 0;
+  for (const row of rows) {
+    const checked = row.querySelector('[data-model="todo-item-checked"]').checked;
+    if (checked) completed++;
+    row.hidden = (taskFilter === 'active' && checked) || (taskFilter === 'completed' && !checked);
+    if (!row.hidden) visible++;
+  }
+
+  const progress = card.querySelector('[data-task-progress]');
+  const summary = `${completed} of ${rows.length} completed`;
+  if (progress.textContent !== summary) progress.textContent = summary;
+
+  const empty = card.querySelector('[data-task-empty]');
+  empty.hidden = visible > 0;
+  if (!empty.hidden) {
+    empty.textContent = taskFilter === 'all' ? 'No tasks yet.' : `No ${taskFilter} tasks.`;
+  }
+};
+
 const showCollection = (html) => {
   const container = document.querySelector('#todo-list-collection-container');
   container.innerHTML = html;
@@ -47,6 +70,7 @@ const showCollection = (html) => {
     const list = todoListCollection[getTodoListId(form)];
     form.elements.taskText.value = taskDrafts.get(list) ?? '';
   }
+  container.querySelectorAll('.todo-list').forEach(updateTaskView);
 };
 
 const switchRenderer = async (engine) => {
@@ -210,7 +234,10 @@ const attachEvents = () => {
     const target = event.target;
     const dataModel = target.getAttribute('data-model');
 
-    if (dataModel === 'rendering-engine') {
+    if (target.name === 'taskFilter') {
+      taskFilter = target.value;
+      document.querySelectorAll('.todo-list').forEach(updateTaskView);
+    } else if (dataModel === 'rendering-engine') {
       switchRenderer(target.value);
     } else if (dataModel === 'todo-item-checked') {
       const item = findItem(target);
@@ -218,6 +245,14 @@ const attachEvents = () => {
       item.checked = target.checked;
       persistCollection();
       syncJsonEditor();
+      const card = target.closest('.todo-list');
+      const hadFocus = document.activeElement === target;
+      updateTaskView(card);
+      if (hadFocus && target.closest('.todo-item').hidden) {
+        const next = card.querySelector('.todo-item:not([hidden]) [data-model="todo-item-checked"]')
+          ?? card.querySelector('[name="taskText"]');
+        next.focus();
+      }
     }
   });
 };
