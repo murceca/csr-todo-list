@@ -38,6 +38,8 @@ Edit the JSON and select **Apply JSON**. The collection must be an array of list
 
 Invalid JSON stays in the editor for correction. Renderer switches preserve drafts. If the live collection changes while a draft is open, copy the draft and use **Reset draft** to refresh the editor before merging your changes.
 
+Use **Export JSON** to download the live collection as a `.json` file. Use **Import JSON** to validate a `.json` file and review its filename and counts before selecting **Apply import** or **Cancel**. Unreadable or malformed files leave the current collection and any open JSON draft unchanged. If you edit tasks while an import is open for review, the review banner warns you before applying.
+
 ## Browser smoke checks
 
 Use a test browser profile and open the developer console. Record the browser and renderer when a check fails.
@@ -50,5 +52,6 @@ Use a test browser profile and open the developer console. Record the browser an
 6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Resize the JSON editor and check that the template source follows its height on desktop. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
 7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All** and confirm the expected tasks remain.
 8. Delete a task (including the last task in a list) and a list, then select **Undo** and verify each returns to its original position with its completion state, completion count, focus, and persistence after reload. Edit or add tasks before selecting **Undo** and confirm those changes are kept. Delete a task under an active filter, select **Undo**, and verify the count and visibility. Finally, delete an item, apply valid JSON, and confirm the **Undo** banner clears.
+9. Export the live collection with **Export JSON** (including an empty collection and a collection containing spaces and non-ASCII characters), then import it back with **Import JSON** and confirm the review summary and round-trip result. Test malformed JSON and incompatible structures to confirm current data and any pending JSON draft stay intact. Test importing a valid file with a filename containing spaces and non-ASCII characters while a JSON draft is open, edit a task during review to verify the live-change warning, and confirm **Apply import** and **Cancel** behave as expected.
 
 Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.

@@ -41,7 +41,14 @@ select { cursor: pointer; }
   padding-block: clamp(1.5rem, 4vw, 3.5rem) 3rem;
 }
 
-.workspace-header { margin-bottom: 1.5rem; }
+.workspace-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
 
 h1,
 h2,
@@ -166,6 +173,40 @@ textarea.collection-code { resize: vertical; }
 .collection-error:not(:empty) {
   margin-top: 0.625rem;
   font-size: 0.875rem;
+}
+
+.import-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+}
+
+.import-review[hidden] { display: none; }
+
+.import-review-details {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.import-review-summary { font-weight: 600; }
+
+.import-review-note { color: #872b2b; }
+
+.import-review-note[hidden] { display: none; }
+
+.import-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .task-workspace { margin-top: 2rem; }

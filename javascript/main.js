@@ -1,7 +1,7 @@
-import storage from './storage.js?v=5';
-import loadRenderer, { renderingOptions } from './render.js?v=5';
-import { getTodoListId } from './ui-helpers.js?v=5';
-import { parseCollection } from './collection-json.js?v=5';
+import storage from './storage.js?v=6';
+import loadRenderer, { renderingOptions } from './render.js?v=6';
+import { getTodoListId } from './ui-helpers.js?v=6';
+import { parseCollection } from './collection-json.js?v=6';
 
 let renderingEngine;
 let activeRenderer;
@@ -12,12 +12,14 @@ let collectionRevision = 0;
 let draftRevision;
 let taskFilter = 'all';
 let pendingUndo = null;
+let pendingImport = null;
 const taskDrafts = new WeakMap();
 
 const jsonEditor = () => document.querySelector('[data-model="todo-list-collection-json"]');
 
 const persistCollection = () => {
   collectionRevision++;
+  if (pendingImport) syncImportReview();
   const saved = storage.updateData(todoListCollection);
   document.querySelector('#storage-error').textContent = saved
     ? ''
@@ -59,6 +61,74 @@ const syncUndoBanner = () => {
 const clearUndo = () => {
   pendingUndo = null;
   syncUndoBanner();
+};
+
+const syncImportReview = () => {
+  const banner = document.querySelector('[data-import-review]');
+  const summary = document.querySelector('[data-import-summary]');
+  const note = document.querySelector('[data-import-note]');
+  if (!pendingImport) {
+    banner.hidden = true;
+    summary.textContent = '';
+    note.textContent = '';
+    note.hidden = true;
+    return;
+  }
+
+  const listCount = pendingImport.collection.length;
+  const taskCount = pendingImport.collection.reduce((sum, list) => sum + list.items.length, 0);
+  summary.textContent = `Ready to import "${pendingImport.fileName}" (${listCount} ${listCount === 1 ? 'list' : 'lists'}, ${taskCount} ${taskCount === 1 ? 'task' : 'tasks'}).`;
+
+  const notes = [];
+  if (pendingImport.revision !== collectionRevision) {
+    notes.push('The live collection changed since this file was loaded. Applying this import will replace those changes.');
+  }
+  if (draftRevision !== undefined) {
+    notes.push('Your unapplied JSON draft will stay in the editor.');
+  }
+  note.textContent = notes.join(' ');
+  note.hidden = notes.length === 0;
+  banner.hidden = false;
+};
+
+const exportCollection = () => {
+  const json = JSON.stringify(todoListCollection, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'todo-lists.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+};
+
+const importCollectionFile = async (file) => {
+  let source;
+  try {
+    source = await file.text();
+  } catch (error) {
+    setJsonError('Could not read the selected file. Your current lists were not changed.');
+    console.error(error);
+    return;
+  }
+
+  let importedCollection;
+  try {
+    importedCollection = parseCollection(source);
+  } catch (error) {
+    setJsonError(error.message);
+    return;
+  }
+
+  setJsonError('');
+  pendingImport = {
+    fileName: file.name,
+    collection: importedCollection,
+    revision: collectionRevision
+  };
+  syncImportReview();
 };
 
 const findCardByListId = (listId) =>
@@ -145,7 +215,7 @@ const attachEvents = () => {
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
 
-    const target = event.target.closest('[data-action], [data-model="save-json"], [data-model="reset-json"]');
+    const target = event.target.closest('[data-action], [data-model="save-json"], [data-model="reset-json"], [data-model="import-json"], [data-model="export-json"]');
     if (!target) return;
 
     const { action, model, todoListItemId } = target.dataset;
@@ -197,10 +267,32 @@ const attachEvents = () => {
             : card?.querySelector('[name="taskText"]');
         };
       }
+    } else if (action === 'apply-import') {
+      if (!pendingImport) return;
+      todoListCollection = pendingImport.collection;
+      pendingImport = null;
+      syncImportReview();
+      setJsonError('');
+      clearUndo();
+      nextFocus = '[data-model="import-json"]';
+    } else if (action === 'cancel-import') {
+      pendingImport = null;
+      syncImportReview();
+      if (restoreFocus) document.querySelector('[data-model="import-json"]')?.focus();
+      return;
+    } else if (model === 'import-json') {
+      const input = document.querySelector('[data-model="import-json-file"]');
+      input.value = '';
+      input.click();
+      return;
+    } else if (model === 'export-json') {
+      exportCollection();
+      return;
     } else if (model === 'reset-json') {
       draftRevision = undefined;
       setJsonError('');
       syncJsonEditor();
+      if (pendingImport) syncImportReview();
       return;
     } else if (model === 'save-json') {
       if (draftRevision === undefined) return;
@@ -266,6 +358,7 @@ const attachEvents = () => {
     const model = target.dataset.model;
     if (model === 'todo-list-collection-json') {
       draftRevision ??= collectionRevision;
+      if (pendingImport) syncImportReview();
       return;
     }
     if (model === 'task-draft') {
@@ -299,6 +392,11 @@ const attachEvents = () => {
       document.querySelectorAll('.todo-list').forEach(updateTaskView);
     } else if (dataModel === 'rendering-engine') {
       switchRenderer(target.value);
+    } else if (dataModel === 'import-json-file') {
+      const file = target.files?.[0];
+      target.value = '';
+      if (!file) return;
+      importCollectionFile(file);
     } else if (dataModel === 'todo-item-checked') {
       const item = findItem(target);
       if (!item) return;

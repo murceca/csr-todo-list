@@ -3,7 +3,9 @@ import test from 'node:test';
 import { parseCollection } from '../javascript/collection-json.js';
 
 test('accepts the existing collection format and an empty collection', () => {
-  const collection = [{ name: 'Work', items: [{ text: '<draft>', checked: false }] }];
+  const collection = [
+    { name: 'Work & Café', items: [{ text: '<draft> — résumé 日本語', checked: false }] }
+  ];
   assert.deepEqual(parseCollection(JSON.stringify(collection)), collection);
   assert.deepEqual(parseCollection('[]'), []);
 });
