@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8000/`. The browser needs network access to load the temp
 
 ## Rendering templates
 
-The selector offers EJS (the default), Nunjucks, and Handlebars. If a switch fails, the app keeps the previous view and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
+The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between EJS (the default), Mustache, Nunjucks, and Handlebars. Switching preview engines leaves the interactive task workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
 
 ## Editing tasks
 
@@ -48,10 +48,18 @@ Use a test browser profile and open the developer console. Record the browser an
 2. Create and delete a list and a task. Confirm Enter adds a task once, Escape clears the unfinished entry, and blank entries are ignored. Click outside a list and check the console for errors.
 3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
-5. Select each available renderer and confirm that it renders the collection and displays the corresponding template source. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous view stays visible and the selector is restored.
+5. Select each available preview engine (EJS, Mustache, Nunjucks, Handlebars) and toggle between **Preview** and **Source**. Confirm that the preview renders the committed collection (including escaping, empty lists, and checked tasks) while preserving keyboard focus and any open JSON draft. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous preview stays visible and the selector is restored.
 6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Resize the JSON editor and check that the template source follows its height on desktop. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
 7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All** and confirm the expected tasks remain.
 8. Delete a task (including the last task in a list) and a list, then select **Undo** and verify each returns to its original position with its completion state, completion count, focus, and persistence after reload. Edit or add tasks before selecting **Undo** and confirm those changes are kept. Delete a task under an active filter, select **Undo**, and verify the count and visibility. Finally, delete an item, apply valid JSON, and confirm the **Undo** banner clears.
 9. Export the live collection with **Export JSON** (including an empty collection and a collection containing spaces and non-ASCII characters), then import it back with **Import JSON** and confirm the review summary and round-trip result. Test malformed JSON and incompatible structures to confirm current data and any pending JSON draft stay intact. Test importing a valid file with a filename containing spaces and non-ASCII characters while a JSON draft is open, edit a task during review to verify the live-change warning, and confirm **Apply import** and **Cancel** behave as expected.
+10. Open `benchmark.html` over HTTP, run **EJS vs Mustache** at 20, 200, and 2,000 tasks, and confirm the table reports fetch, compile, generation, DOM insertion, add/toggle/edit p50/p95 latencies, DOM node counts, and toggle mutations.
+
+## Benchmarking
+
+Open `benchmark.html` (for example, `http://127.0.0.1:8001/benchmark.html`) to run repeatable browser benchmarks on identical deterministic fixtures of **20**, **200**, and **2,000** tasks (stress case).
+
+- **Metrics recorded**: cold/warm template fetch, compile time, HTML generation (p50/p95), DOM insertion (p50), end-to-end add/toggle/edit interaction-to-next-paint latency (p50 and p95), DOM element count, DOM node additions/removals on toggle, and script transfer sizes (`PerformanceResourceTiming`).
+- **Reproducibility**: Use a clean browser profile, record the browser version, device/throttling profile, cache state (warm vs disabled cache in DevTools), sample count, and commit hash, and export the JSON report via **Export JSON**.
 
 Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.

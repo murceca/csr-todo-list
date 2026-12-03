@@ -8,14 +8,19 @@
   <title>Client-side rendering To-Do List Manager</title>
   <meta name="description" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="main.css?v=6">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=12">
+  <link rel="stylesheet" href="main.css?v=12">
 </head>
 
 <body>
   <main class="workspace">
     <header class="workspace-header">
-      <h1>To-do lists</h1>
+      <div class="brand">
+        <img src="logo.svg?v=12" alt="" class="brand-logo" width="48" height="48">
+        <h1>To-Do Lists</h1>
+      </div>
       <div class="collection-actions">
+        <a class="button button-quiet" href="benchmark.html">Benchmark</a>
         <button type="button" class="button button-quiet" data-model="import-json">Import JSON</button>
         <button type="button" class="button button-quiet" data-model="export-json">Export JSON</button>
         <input type="file" accept=".json,application/json" data-model="import-json-file" hidden>
@@ -37,10 +42,19 @@
       <section class="collection-panel">
         <div class="panel-header">
           <h2>Rendering Template</h2>
-          <select id="rendering-engine" aria-label="Rendering engine" data-model="rendering-engine"
-            aria-describedby="renderer-error"></select>
+          <div class="collection-actions">
+            <div class="preview-mode-toggle" role="group" aria-label="Template panel view">
+              <button type="button" class="button button-quiet" data-preview-mode="preview" aria-pressed="true">Preview</button>
+              <button type="button" class="button button-quiet" data-preview-mode="source" aria-pressed="false">Source</button>
+            </div>
+            <select id="rendering-engine" aria-label="Preview rendering engine" data-model="rendering-engine"
+              aria-describedby="renderer-error"></select>
+          </div>
         </div>
-        <pre id="template-source" class="collection-code" tabindex="0" aria-label="Template source"></pre>
+        <div class="template-panel-body">
+          <div id="template-preview" class="template-preview" tabindex="0" aria-label="Rendered template preview"></div>
+          <pre id="template-source" class="collection-code" tabindex="0" aria-label="Template source" hidden></pre>
+        </div>
         <div id="renderer-error" class="collection-error" role="alert"></div>
       </section>
     </div>
@@ -77,11 +91,13 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.9/ejs.min.js" 
     integrity="sha256-0rgfHeWzCumX4KhMei2fyXeBSjZLcoSsUNpaXX5dYVI=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mustache@4.2.0/mustache.min.js"
+    integrity="sha256-1/0GA1EkYejtvYFoa+rSq4LfM4m5zKI13Z1bQIhI4Co=" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/nunjucks@3.2.4/browser/nunjucks.min.js" 
     integrity="sha256-k3aSiLPrY//wLUBAa6TS1J9Itw8xV2zcMw7n9iaFbz8=" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" 
     integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="javascript/main.js?v=6" type="module" async defer></script>
+  <script src="javascript/main.js?v=12" type="module" async defer></script>
 </body>
 
 </html>

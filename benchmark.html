@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Template Benchmark — csr-todo-list</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=12">
+  <link rel="stylesheet" href="main.css?v=12">
+</head>
+
+<body>
+  <main class="workspace">
+    <header class="workspace-header">
+      <div class="brand">
+        <img src="logo.svg?v=12" alt="" class="brand-logo" width="48" height="48">
+        <div>
+          <h1>Template Benchmark</h1>
+          <p class="workspace-subtitle">Compare EJS and Mustache on identical 20, 200, and 2,000-task fixtures.</p>
+        </div>
+      </div>
+      <div class="collection-actions">
+        <a class="button button-quiet" href="./">Back to To-do lists</a>
+        <button type="button" class="button button-primary" id="run-benchmark">Run benchmark</button>
+        <button type="button" class="button button-quiet" id="export-benchmark" disabled>Export JSON</button>
+      </div>
+    </header>
+
+    <section class="collection-panel" aria-label="Benchmark configuration">
+      <div class="panel-header">
+        <h2>Configuration</h2>
+        <div class="collection-actions benchmark-controls">
+          <label class="benchmark-field">
+            <span>Tasks</span>
+            <select id="fixture-size">
+              <option value="20">20 tasks</option>
+              <option value="200" selected>200 tasks</option>
+              <option value="2000">2,000 tasks (stress)</option>
+              <option value="all">All (20, 200, 2,000)</option>
+            </select>
+          </label>
+          <label class="benchmark-field">
+            <span>Engines</span>
+            <select id="engine-scope">
+              <option value="ejs,mustache" selected>EJS vs Mustache</option>
+              <option value="ejs,mustache,nunjucks,handlebars">All 4 engines</option>
+            </select>
+          </label>
+          <label class="benchmark-field">
+            <span>Samples</span>
+            <input id="sample-count" type="number" min="3" max="100" value="15">
+          </label>
+        </div>
+      </div>
+      <p id="benchmark-status" class="task-progress" role="status" aria-live="polite">Ready. Select Run benchmark to start.</p>
+      <div id="benchmark-results" class="benchmark-table-wrap" hidden></div>
+    </section>
+
+    <section class="task-workspace" aria-label="Benchmark render stage">
+      <header class="task-workspace-header">
+        <h2>Render stage</h2>
+      </header>
+      <div id="benchmark-stage" class="task-grid"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.9/ejs.min.js"
+    integrity="sha256-0rgfHeWzCumX4KhMei2fyXeBSjZLcoSsUNpaXX5dYVI=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mustache@4.2.0/mustache.min.js"
+    integrity="sha256-1/0GA1EkYejtvYFoa+rSq4LfM4m5zKI13Z1bQIhI4Co=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nunjucks@3.2.4/browser/nunjucks.min.js"
+    integrity="sha256-k3aSiLPrY//wLUBAa6TS1J9Itw8xV2zcMw7n9iaFbz8=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js"
+    integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="javascript/benchmark.js?v=12" type="module" async defer></script>
+</body>
+
+</html>
