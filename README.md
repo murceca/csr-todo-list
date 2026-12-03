@@ -57,7 +57,7 @@ Use a test browser profile and open the developer console. Record the browser an
 
 ## Benchmarking
 
-Open **Benchmark** from the page header (or `http://127.0.0.1:8000/benchmark.html`) to run repeatable browser benchmarks on identical deterministic fixtures of **20**, **200**, and **2,000** tasks (stress case).
+Open **Benchmark** from the page header (or `benchmark.html`) to run repeatable browser benchmarks on identical deterministic fixtures of **20**, **200**, and **2,000** tasks (stress case).
 
 - **Metrics recorded**: cold/warm template fetch, compile time, HTML generation (p50/p95), DOM insertion (p50), end-to-end add/toggle/edit interaction-to-next-paint latency (p50 and p95), DOM element count, DOM node additions/removals on toggle, and script transfer sizes (`PerformanceResourceTiming`).
 - **Reproducibility**: Use a clean browser profile, record the browser version, device/throttling profile, cache state (warm vs disabled cache in DevTools), sample count, and commit hash, and export the JSON report via **Export JSON**.
