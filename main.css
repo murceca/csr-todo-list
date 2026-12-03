@@ -153,6 +153,51 @@ h1 {
 
 textarea.collection-code { resize: vertical; }
 
+.preview-mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.preview-mode-toggle .button {
+  min-height: 2.35rem;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0.65rem;
+}
+
+.preview-mode-toggle .button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.template-panel-body {
+  height: 11.5rem;
+  min-height: 0;
+}
+
+.template-panel-body > [hidden] { display: none; }
+
+.template-panel-body .collection-code,
+.template-preview {
+  height: 100%;
+}
+
+.template-preview {
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--paper);
+}
+
+.template-preview-content {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
 @media (width > 48rem) {
   .collection-panel {
     display: grid;
@@ -161,7 +206,7 @@ textarea.collection-code { resize: vertical; }
     row-gap: 0;
   }
 
-  #template-source {
+  .template-panel-body {
     height: auto;
     /* Let the JSON editor size the shared row instead of the template's contents. */
     contain: size;
@@ -409,5 +454,6 @@ textarea.collection-code { resize: vertical; }
   .collection-tools,
   .task-grid { grid-template-columns: minmax(0, 1fr); }
 
-  .collection-code { height: 9.5rem; }
+  .collection-code,
+  .template-panel-body { height: 9.5rem; }
 }

@@ -1,0 +1,38 @@
+{{^todoListCollection}}
+  <p class="empty-state">No lists yet. Select New list to get started.</p>
+{{/todoListCollection}}
+
+{{#todoListCollection}}
+  <article class="todo-list">
+    <header class="todo-list-header">
+      <h3><span contenteditable="plaintext-only" role="textbox" aria-label="List name"
+        data-model="todo-list-name">{{name}}</span></h3>
+      <button type="button" class="button button-icon" data-action="remove-todo-list"
+        aria-label="Delete list" title="Delete list">&times;</button>
+    </header>
+    <p class="task-progress" data-task-progress></p>
+    <ul class="todo-list-items">
+      {{#items}}
+      <li class="todo-item">
+        <input type="checkbox" data-model="todo-item-checked" aria-label="Complete {{text}}"{{#checked}} checked{{/checked}}>
+        <span contenteditable="plaintext-only" role="textbox" aria-label="Task text"
+          data-model="todo-item-text">{{text}}</span>
+        <button type="button" class="button button-icon" data-action="remove-todo-list-item"
+          aria-label="Delete task" title="Delete task">&times;</button>
+      </li>
+      {{/items}}
+    </ul>
+    {{^items}}
+      <p class="task-empty" data-task-empty>No tasks yet.</p>
+    {{/items}}
+    {{#items.length}}
+      <p class="task-empty" data-task-empty hidden></p>
+    {{/items.length}}
+    <footer class="todo-list-footer">
+      <form class="task-entry" data-task-entry>
+        <input type="text" name="taskText" data-model="task-draft" aria-label="New task" placeholder="Add a task…" required>
+        <button type="submit" class="button button-quiet">Add task</button>
+      </form>
+    </footer>
+  </article>
+{{/todoListCollection}}

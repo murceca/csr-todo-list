@@ -1,10 +1,11 @@
-import storage from './storage.js?v=6';
-import loadRenderer, { renderingOptions } from './render.js?v=6';
-import { getTodoListId } from './ui-helpers.js?v=6';
-import { parseCollection } from './collection-json.js?v=6';
+import storage from './storage.js?v=7';
+import loadRenderer, { renderingOptions } from './render.js?v=7';
+import { getTodoListId } from './ui-helpers.js?v=7';
+import { parseCollection } from './collection-json.js?v=7';
 
-let renderingEngine;
-let activeRenderer;
+let previewEngine;
+let previewRenderer;
+let workspaceRenderer;
 let rendererRequest = 0;
 const { collection, loadError } = storage.getData();
 let todoListCollection = collection;
@@ -20,6 +21,7 @@ const jsonEditor = () => document.querySelector('[data-model="todo-list-collecti
 const persistCollection = () => {
   collectionRevision++;
   if (pendingImport) syncImportReview();
+  renderPreview();
   const saved = storage.updateData(todoListCollection);
   document.querySelector('#storage-error').textContent = saved
     ? ''
@@ -163,6 +165,27 @@ const updateTaskView = (card) => {
   }
 };
 
+const renderPreview = () => {
+  if (!previewRenderer) return;
+  const preview = document.querySelector('#template-preview');
+  preview.innerHTML = `<div class="template-preview-content" inert>${previewRenderer(todoListCollection)}</div>`;
+  for (const card of preview.querySelectorAll('.todo-list')) {
+    const rows = card.querySelectorAll('.todo-item');
+    let completed = 0;
+    for (const row of rows) {
+      if (row.querySelector('[data-model="todo-item-checked"]')?.checked) completed++;
+    }
+    const progress = card.querySelector('[data-task-progress]');
+    if (progress) progress.textContent = `${completed} of ${rows.length} completed`;
+
+    const empty = card.querySelector('[data-task-empty]');
+    if (empty) {
+      empty.hidden = rows.length > 0;
+      if (!empty.hidden) empty.textContent = 'No tasks yet.';
+    }
+  }
+};
+
 const showCollection = (html) => {
   const container = document.querySelector('#todo-list-collection-container');
   container.innerHTML = html;
@@ -182,28 +205,37 @@ const switchRenderer = async (engine) => {
     const { render, template } = await loadRenderer(engine);
     if (request !== rendererRequest) return;
 
-    showCollection(render(todoListCollection));
+    previewRenderer = render;
+    previewEngine = engine;
     document.querySelector('#template-source').textContent = template;
-    activeRenderer = render;
-    renderingEngine = engine;
+    renderPreview();
   } catch (error) {
     if (request !== rendererRequest) return;
 
     const selector = document.querySelector('[data-model="rendering-engine"]');
-    if (renderingEngine) selector.value = renderingEngine;
-    errorMessage.textContent = activeRenderer
-      ? 'Could not switch templates. The previous renderer is still active.'
-      : 'Could not load the to-do list. Choose another engine or reload the page.';
+    if (previewEngine) selector.value = previewEngine;
+    errorMessage.textContent = previewRenderer
+      ? 'Could not switch preview templates. The previous preview renderer is still active.'
+      : 'Could not load the template preview. Choose another engine or reload the page.';
     console.error(error);
   }
 };
 
+const setPreviewMode = (mode) => {
+  const isSource = mode === 'source';
+  document.querySelector('#template-preview').hidden = isSource;
+  document.querySelector('#template-source').hidden = !isSource;
+  for (const button of document.querySelectorAll('[data-preview-mode]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.previewMode === mode));
+  }
+};
+
 /**
- * Updates browsers storage and re-renders To-Do lists using selected template engine
+ * Updates browsers storage and re-renders To-Do lists using the workspace renderer
  */
 const updateUI = () => {
   persistCollection();
-  if (activeRenderer) showCollection(activeRenderer(todoListCollection));
+  if (workspaceRenderer) showCollection(workspaceRenderer(todoListCollection));
   syncJsonEditor();
 };
 
@@ -215,8 +247,13 @@ const attachEvents = () => {
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
 
-    const target = event.target.closest('[data-action], [data-model="save-json"], [data-model="reset-json"], [data-model="import-json"], [data-model="export-json"]');
+    const target = event.target.closest('[data-action], [data-preview-mode], [data-model="save-json"], [data-model="reset-json"], [data-model="import-json"], [data-model="export-json"]');
     if (!target) return;
+
+    if (target.dataset.previewMode) {
+      setPreviewMode(target.dataset.previewMode);
+      return;
+    }
 
     const { action, model, todoListItemId } = target.dataset;
     const restoreFocus = document.activeElement === target;
@@ -293,6 +330,7 @@ const attachEvents = () => {
       setJsonError('');
       syncJsonEditor();
       if (pendingImport) syncImportReview();
+  renderPreview();
       return;
     } else if (model === 'save-json') {
       if (draftRevision === undefined) return;
@@ -359,6 +397,7 @@ const attachEvents = () => {
     if (model === 'todo-list-collection-json') {
       draftRevision ??= collectionRevision;
       if (pendingImport) syncImportReview();
+  renderPreview();
       return;
     }
     if (model === 'task-draft') {
@@ -389,7 +428,7 @@ const attachEvents = () => {
 
     if (target.name === 'taskFilter') {
       taskFilter = target.value;
-      document.querySelectorAll('.todo-list').forEach(updateTaskView);
+      document.querySelectorAll('#todo-list-collection-container .todo-list').forEach(updateTaskView);
     } else if (dataModel === 'rendering-engine') {
       switchRenderer(target.value);
     } else if (dataModel === 'import-json-file') {
@@ -415,7 +454,7 @@ const attachEvents = () => {
   });
 };
 
-const initialize = () => {
+const initialize = async () => {
   if (loadError) {
     document.querySelector('#storage-error').textContent = 'Could not load the saved collection. Sample lists are shown.';
   }
@@ -426,6 +465,15 @@ const initialize = () => {
   syncJsonEditor();
   attachEvents();
   switchRenderer(selector.value);
+
+  try {
+    const { render } = await loadRenderer('ejs');
+    workspaceRenderer = render;
+    showCollection(workspaceRenderer(todoListCollection));
+  } catch (error) {
+    document.querySelector('#renderer-error').textContent ||= 'Could not load the to-do list. Reload the page.';
+    console.error(error);
+  }
 };
 
 if (document.readyState === 'loading') {
