@@ -1,4 +1,4 @@
-import { parseCollection } from './collection-json.js?v=8';
+import { parseCollection } from './collection-json.js?v=9';
 
 /**
  * Retrieves To-Do lists data from browser's storage if it's not empty.
@@ -21,36 +21,48 @@ const getData = () => {
 
   if (!todoListCollection) {
     todoListCollection = [{
-      name: 'Shopping list',
+      name: 'Today',
       items: [{
-        text: 'White shirt',
+        text: "Reply to Alex's email",
         checked: true
       },
       {
-        text: 'Buy wide hat',
-        checked: false
-      }]
-    },
-    {
-      name: 'Grocery store',
-      items: [{
-        text: 'Buy 2 bottles of milk',
+        text: 'Pick up coffee beans',
         checked: false
       },
       {
-        text: 'Eggs',
+        text: '30-minute walk',
         checked: false
       }]
     },
     {
-      name: 'Plan for Wednesday',
+      name: 'Groceries',
       items: [{
-        text: 'English lesson',
+        text: 'Sourdough bread',
+        checked: true
+      },
+      {
+        text: 'Oat milk',
+        checked: false
+      },
+      {
+        text: 'Fresh berries',
         checked: false
       }]
     },
     {
-      name: 'Home',
+      name: 'Weekend',
+      items: [{
+        text: 'Water the plants',
+        checked: true
+      },
+      {
+        text: 'Read two chapters',
+        checked: false
+      }]
+    },
+    {
+      name: 'Someday',
       items: []
     }];
   }
