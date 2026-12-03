@@ -1,7 +1,7 @@
-import storage from './storage.js?v=7';
-import loadRenderer, { renderingOptions } from './render.js?v=7';
-import { getTodoListId } from './ui-helpers.js?v=7';
-import { parseCollection } from './collection-json.js?v=7';
+import storage from './storage.js?v=8';
+import loadRenderer, { renderingOptions } from './render.js?v=8';
+import { getTodoListId } from './ui-helpers.js?v=8';
+import { parseCollection } from './collection-json.js?v=8';
 
 let previewEngine;
 let previewRenderer;

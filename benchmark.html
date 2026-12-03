@@ -7,7 +7,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>Template Benchmark — csr-todo-list</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="main.css?v=7">
+  <link rel="stylesheet" href="main.css?v=8">
 </head>
 
 <body>
@@ -15,9 +15,10 @@
     <header class="workspace-header">
       <div>
         <h1>Template Benchmark</h1>
-        <p class="task-progress">Compare EJS and Mustache on identical 20, 200, and 2,000-task fixtures. <a href="./">Back to To-do lists</a></p>
+        <p class="workspace-subtitle">Compare EJS and Mustache on identical 20, 200, and 2,000-task fixtures.</p>
       </div>
       <div class="collection-actions">
+        <a class="button button-quiet" href="./">Back to To-do lists</a>
         <button type="button" class="button button-primary" id="run-benchmark">Run benchmark</button>
         <button type="button" class="button button-quiet" id="export-benchmark" disabled>Export JSON</button>
       </div>
@@ -26,9 +27,9 @@
     <section class="collection-panel" aria-label="Benchmark configuration">
       <div class="panel-header">
         <h2>Configuration</h2>
-        <div class="collection-actions">
-          <label>
-            Tasks
+        <div class="collection-actions benchmark-controls">
+          <label class="benchmark-field">
+            <span>Tasks</span>
             <select id="fixture-size">
               <option value="20">20 tasks</option>
               <option value="200" selected>200 tasks</option>
@@ -36,21 +37,21 @@
               <option value="all">All (20, 200, 2,000)</option>
             </select>
           </label>
-          <label>
-            Engines
+          <label class="benchmark-field">
+            <span>Engines</span>
             <select id="engine-scope">
               <option value="ejs,mustache" selected>EJS vs Mustache</option>
               <option value="ejs,mustache,nunjucks,handlebars">All 4 engines</option>
             </select>
           </label>
-          <label>
-            Samples
-            <input id="sample-count" type="number" min="3" max="100" value="15" style="width: 4.5rem;">
+          <label class="benchmark-field">
+            <span>Samples</span>
+            <input id="sample-count" type="number" min="3" max="100" value="15">
           </label>
         </div>
       </div>
       <p id="benchmark-status" class="task-progress" role="status" aria-live="polite">Ready. Select Run benchmark to start.</p>
-      <div id="benchmark-results" style="overflow-x: auto; margin-top: 0.75rem;"></div>
+      <div id="benchmark-results" class="benchmark-table-wrap" hidden></div>
     </section>
 
     <section class="task-workspace" aria-label="Benchmark render stage">
@@ -69,7 +70,7 @@
     integrity="sha256-k3aSiLPrY//wLUBAa6TS1J9Itw8xV2zcMw7n9iaFbz8=" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js"
     integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="javascript/benchmark.js?v=7" type="module" async defer></script>
+  <script src="javascript/benchmark.js?v=8" type="module" async defer></script>
 </body>
 
 </html>

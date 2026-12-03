@@ -106,14 +106,25 @@ h1 {
 
 .collection-actions { flex-wrap: wrap; }
 
+.workspace-subtitle {
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
 .button,
 #rendering-engine {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   min-height: 2.5rem;
   padding: 0.45rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
+  text-decoration: none;
 }
 
 .button-primary {
@@ -198,8 +209,70 @@ textarea.collection-code { resize: vertical; }
   align-content: start;
 }
 
+.template-preview .todo-list {
+  padding: 0.75rem;
+  box-shadow: none;
+}
+
+.benchmark-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.benchmark-field select,
+.benchmark-field input {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.benchmark-field input { width: 4.5rem; }
+
+.benchmark-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface);
+}
+
+.benchmark-table-wrap[hidden] { display: none; }
+
+.benchmark-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark-table th,
+.benchmark-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.benchmark-table thead th {
+  background: var(--paper);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.benchmark-table tbody tr:last-child td { border-bottom: 0; }
+.benchmark-table tbody tr:hover { background: var(--accent-soft); }
+
 @media (width > 48rem) {
-  .collection-panel {
+  .collection-tools > .collection-panel {
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;

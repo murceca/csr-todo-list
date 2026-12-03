@@ -1,4 +1,4 @@
-import { fetchTemplate, compileRenderer } from './render.js?v=7';
+import { fetchTemplate, compileRenderer } from './render.js?v=8';
 
 const createFixture = (taskCount) => {
   const lists = [
@@ -152,9 +152,7 @@ const getScriptTransferReport = () => performance.getEntriesByType('resource')
 const renderReport = (report) => {
   const container = document.querySelector('#benchmark-results');
   const table = document.createElement('table');
-  table.style.width = '100%';
-  table.style.borderCollapse = 'collapse';
-  table.style.fontSize = '0.875rem';
+  table.className = 'benchmark-table';
 
   const headers = [
     'Engine', 'Tasks', 'Fetch cold/warm (ms)', 'Compile (ms)',
@@ -168,9 +166,6 @@ const renderReport = (report) => {
   for (const label of headers) {
     const th = document.createElement('th');
     th.textContent = label;
-    th.style.textAlign = 'left';
-    th.style.padding = '0.5rem';
-    th.style.borderBottom = '1px solid var(--border)';
     headRow.append(th);
   }
   thead.append(headRow);
@@ -195,14 +190,13 @@ const renderReport = (report) => {
     for (const value of cells) {
       const td = document.createElement('td');
       td.textContent = value;
-      td.style.padding = '0.5rem';
-      td.style.borderBottom = '1px solid var(--border)';
       tr.append(td);
     }
     tbody.append(tr);
   }
   table.append(tbody);
   container.replaceChildren(table);
+  container.hidden = false;
 };
 
 let lastReport = null;

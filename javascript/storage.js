@@ -1,4 +1,4 @@
-import { parseCollection } from './collection-json.js?v=7';
+import { parseCollection } from './collection-json.js?v=8';
 
 /**
  * Retrieves To-Do lists data from browser's storage if it's not empty.
