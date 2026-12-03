@@ -50,6 +50,20 @@ select { cursor: pointer; }
   margin-bottom: 1.5rem;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.brand-logo {
+  flex: none;
+  width: clamp(2.25rem, 4.5vw, 3rem);
+  height: clamp(2.25rem, 4.5vw, 3rem);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow);
+}
+
 h1,
 h2,
 h3,
@@ -57,10 +71,10 @@ p { margin: 0; }
 
 h1 {
   font-family: Georgia, serif;
-  font-size: clamp(2.5rem, 5.5vw, 4rem);
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
   font-weight: 400;
-  letter-spacing: -0.055em;
-  line-height: 1;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
 }
 
 .collection-tools,
