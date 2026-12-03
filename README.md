@@ -32,13 +32,13 @@ Deleting a task or list shows an **Undo** banner for the most recent deletion. S
 
 ## Editing the collection as JSON
 
-The **JSON** and **Rendering Template** panels sit above the task lists. Drag the handle at the bottom-right corner of the JSON editor to resize it. When the panels are side by side, the template source follows the editor's height. When the panels stack on narrow screens, only the JSON editor resizes.
+The **JSON** and **Rendering Template** panels sit above the task lists. Drag the handle at the bottom-right corner of the JSON editor to resize it. When the panels are side by side, the template panel (preview and source) follows the editor's height. When the panels stack on narrow screens, only the JSON editor resizes.
 
 Edit the JSON and select **Apply JSON**. The collection must be an array of lists, each with a text `name` and an `items` array. Each item needs text in `text` and a Boolean `checked` value. An empty array clears the collection.
 
 Invalid JSON stays in the editor for correction. Renderer switches preserve drafts. If the live collection changes while a draft is open, copy the draft and use **Reset draft** to refresh the editor before merging your changes.
 
-Use **Export JSON** to download the live collection as a `.json` file. Use **Import JSON** to validate a `.json` file and review its filename and counts before selecting **Apply import** or **Cancel**. Unreadable or malformed files leave the current collection and any open JSON draft unchanged. If you edit tasks while an import is open for review, the review banner warns you before applying.
+Use **Export JSON** in the page header to download the live collection as a `.json` file. Use **Import JSON** to validate a `.json` file and review its filename and counts before selecting **Apply import** or **Cancel**. Unreadable or malformed files leave the current collection and any open JSON draft unchanged. If you edit tasks while an import is open for review, the review banner warns you before applying.
 
 ## Browser smoke checks
 
@@ -57,7 +57,7 @@ Use a test browser profile and open the developer console. Record the browser an
 
 ## Benchmarking
 
-Open `benchmark.html` (for example, `http://127.0.0.1:8001/benchmark.html`) to run repeatable browser benchmarks on identical deterministic fixtures of **20**, **200**, and **2,000** tasks (stress case).
+Open **Benchmark** from the page header (or `benchmark.html`) to run repeatable browser benchmarks on identical deterministic fixtures of **20**, **200**, and **2,000** tasks (stress case).
 
 - **Metrics recorded**: cold/warm template fetch, compile time, HTML generation (p50/p95), DOM insertion (p50), end-to-end add/toggle/edit interaction-to-next-paint latency (p50 and p95), DOM element count, DOM node additions/removals on toggle, and script transfer sizes (`PerformanceResourceTiming`).
 - **Reproducibility**: Use a clean browser profile, record the browser version, device/throttling profile, cache state (warm vs disabled cache in DevTools), sample count, and commit hash, and export the JSON report via **Export JSON**.
