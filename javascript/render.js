@@ -1,3 +1,9 @@
+let etaEngine;
+let liquidEngine;
+
+const getEta = () => (etaEngine ??= new eta.Eta({ autoEscape: true }));
+const getLiquid = () => (liquidEngine ??= new liquidjs.Liquid());
+
 const availableRenderingOptions = {
   ejs: {
     name: 'EJS',
@@ -16,6 +22,31 @@ const availableRenderingOptions = {
       return (data) => Mustache.render(template, data);
     },
     render: (template, data) => Mustache.render(template, data)
+  },
+  eta: {
+    name: 'Eta',
+    file: './templates/todo-list-collection.eta',
+    compile: (template) => {
+      const instance = getEta();
+      const compiled = instance.compile(template);
+      return (data) => compiled.call(instance, data);
+    },
+    render: (template, data) => getEta().renderString(template, data)
+  },
+  'lit-html': {
+    name: 'lit-html',
+    file: './templates/todo-list-collection.lit.js',
+    isModule: true
+  },
+  liquidjs: {
+    name: 'LiquidJS',
+    file: './templates/todo-list-collection.liquid',
+    compile: (template) => {
+      const instance = getLiquid();
+      const compiled = instance.parse(template);
+      return (data) => instance.renderSync(compiled, data);
+    },
+    render: (template, data) => getLiquid().parseAndRenderSync(template, data)
   },
   nunjucks: {
     name: 'Nunjucks',
@@ -48,20 +79,48 @@ export const fetchTemplate = async (renderingEngine, cacheBust) => {
   return response.text();
 };
 
-export const compileRenderer = (renderingEngine, template) => {
-  const compiled = availableRenderingOptions[renderingEngine].compile(template);
-  return (todoListCollection) => compiled({ todoListCollection });
+export const compileRenderer = async (renderingEngine, template) => {
+  const activeRenderingOption = availableRenderingOptions[renderingEngine];
+  if (activeRenderingOption.isModule) {
+    const moduleUrl = new URL(activeRenderingOption.file, document.baseURI);
+    moduleUrl.search = new URL(import.meta.url).search;
+    const [{ buildTemplate }, { render }] = await Promise.all([
+      import(moduleUrl.href),
+      import('https://esm.sh/lit-html@3.2.1')
+    ]);
+    return {
+      generate: (todoListCollection) => buildTemplate(todoListCollection),
+      mount: (container, generated) => render(generated, container)
+    };
+  }
+  const compiled = activeRenderingOption.compile(template);
+  return {
+    generate: (todoListCollection) => compiled({ todoListCollection }),
+    mount: (container, generated) => { container.innerHTML = generated; }
+  };
 };
 
 /**
- * Loads the template source and returns a function that renders the collection.
+ * Loads the template source and returns render/mount functions for the collection.
  */
 const loadRenderer = async (renderingEngine) => {
   const template = await fetchTemplate(renderingEngine);
   const activeRenderingOption = availableRenderingOptions[renderingEngine];
+  if (activeRenderingOption.isModule) {
+    const moduleUrl = new URL(activeRenderingOption.file, document.baseURI);
+    moduleUrl.search = new URL(import.meta.url).search;
+    const { renderCollection } = await import(moduleUrl.href);
+    return {
+      template,
+      mount: (container, todoListCollection) => renderCollection(todoListCollection, container)
+    };
+  }
+
+  const render = (todoListCollection) => activeRenderingOption.render(template, { todoListCollection });
   return {
     template,
-    render: (todoListCollection) => activeRenderingOption.render(template, { todoListCollection })
+    render,
+    mount: (container, todoListCollection) => { container.innerHTML = render(todoListCollection); }
   };
 };
 

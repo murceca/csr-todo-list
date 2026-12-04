@@ -1,0 +1,35 @@
+{% if todoListCollection.size == 0 %}
+  <p class="empty-state">No lists yet. Select New list to get started.</p>
+{% endif %}
+
+{% for todoList in todoListCollection %}
+  {% assign todoListId = forloop.index0 %}
+  <article class="todo-list">
+    <header class="todo-list-header">
+      <h3><span contenteditable="plaintext-only" role="textbox" aria-label="List name"
+        data-todo-list-id="{{ todoListId }}" data-model="todo-list-name">{{ todoList.name | escape }}</span></h3>
+      <button type="button" class="button button-icon" data-action="remove-todo-list"
+        aria-label="Delete list" title="Delete list">&times;</button>
+    </header>
+    <p class="task-progress" data-task-progress></p>
+    <ul class="todo-list-items">
+      {% for item in todoList.items %}
+      {% assign index = forloop.index0 %}
+      <li class="todo-item" data-item-index="{{ index }}">
+        <input type="checkbox" data-model="todo-item-checked" aria-label="Complete {{ item.text | escape }}"{% if item.checked %} checked{% endif %}>
+        <span contenteditable="plaintext-only" role="textbox" aria-label="Task text"
+          data-model="todo-item-text">{{ item.text | escape }}</span>
+        <button type="button" class="button button-icon" data-action="remove-todo-list-item"
+          data-todo-list-item-id="{{ index }}" aria-label="Delete task" title="Delete task">&times;</button>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="task-empty" data-task-empty{% if todoList.items.size > 0 %} hidden{% endif %}>{% if todoList.items.size == 0 %}No tasks yet.{% endif %}</p>
+    <footer class="todo-list-footer">
+      <form class="task-entry" data-task-entry data-todo-list-id="{{ todoListId }}">
+        <input type="text" name="taskText" data-model="task-draft" aria-label="New task" placeholder="Add a task…" required>
+        <button type="submit" class="button button-quiet">Add task</button>
+      </form>
+    </footer>
+  </article>
+{% endfor %}

@@ -1,7 +1,7 @@
-import storage from './storage.js?v=12';
-import loadRenderer, { renderingOptions } from './render.js?v=12';
-import { getTodoListId } from './ui-helpers.js?v=12';
-import { parseCollection } from './collection-json.js?v=12';
+import storage from './storage.js?v=14';
+import loadRenderer, { renderingOptions } from './render.js?v=14';
+import { getTodoListId } from './ui-helpers.js?v=14';
+import { parseCollection } from './collection-json.js?v=14';
 
 let previewEngine;
 let previewRenderer;
@@ -168,8 +168,15 @@ const updateTaskView = (card) => {
 const renderPreview = () => {
   if (!previewRenderer) return;
   const preview = document.querySelector('#template-preview');
-  preview.innerHTML = `<div class="template-preview-content" inert>${previewRenderer(todoListCollection)}</div>`;
-  for (const card of preview.querySelectorAll('.todo-list')) {
+  let content = preview.querySelector('.template-preview-content');
+  if (!content) {
+    content = document.createElement('div');
+    content.className = 'template-preview-content';
+    content.inert = true;
+    preview.replaceChildren(content);
+  }
+  previewRenderer(content, todoListCollection);
+  for (const card of content.querySelectorAll('.todo-list')) {
     const rows = card.querySelectorAll('.todo-item');
     let completed = 0;
     for (const row of rows) {
@@ -202,12 +209,13 @@ const switchRenderer = async (engine) => {
   errorMessage.textContent = '';
 
   try {
-    const { render, template } = await loadRenderer(engine);
+    const { mount, template } = await loadRenderer(engine);
     if (request !== rendererRequest) return;
 
-    previewRenderer = render;
+    previewRenderer = mount;
     previewEngine = engine;
     document.querySelector('#template-source').textContent = template;
+    document.querySelector('#template-preview').replaceChildren();
     renderPreview();
   } catch (error) {
     if (request !== rendererRequest) return;

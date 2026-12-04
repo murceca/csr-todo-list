@@ -138,6 +138,7 @@ h1 {
   border-radius: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
 }
 
@@ -264,22 +265,25 @@ textarea.collection-code { resize: vertical; }
 .benchmark-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
 .benchmark-table th,
 .benchmark-table td {
-  padding: 0.55rem 0.75rem;
+  padding: 0.5rem 0.55rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
-  white-space: nowrap;
 }
+
+.benchmark-table td { white-space: nowrap; }
 
 .benchmark-table thead th {
   background: var(--paper);
   color: var(--muted);
   font-weight: 600;
+  line-height: 1.25;
+  vertical-align: bottom;
 }
 
 .benchmark-table tbody tr:last-child td { border-bottom: 0; }
