@@ -1,7 +1,7 @@
-import storage from './storage.js?v=14';
-import loadRenderer, { renderingOptions } from './render.js?v=14';
-import { getTodoListId } from './ui-helpers.js?v=14';
-import { parseCollection } from './collection-json.js?v=14';
+import storage from './storage.js?v=16';
+import loadRenderer, { renderingOptions } from './render.js?v=16';
+import { getTodoListId } from './ui-helpers.js?v=16';
+import { parseCollection } from './collection-json.js?v=16';
 
 let previewEngine;
 let previewRenderer;
@@ -193,9 +193,9 @@ const renderPreview = () => {
   }
 };
 
-const showCollection = (html) => {
+const showCollection = (collection) => {
   const container = document.querySelector('#todo-list-collection-container');
-  container.innerHTML = html;
+  workspaceRenderer(container, collection);
   for (const form of container.querySelectorAll('[data-task-entry]')) {
     const list = todoListCollection[getTodoListId(form)];
     form.elements.taskText.value = taskDrafts.get(list) ?? '';
@@ -243,7 +243,7 @@ const setPreviewMode = (mode) => {
  */
 const updateUI = () => {
   persistCollection();
-  if (workspaceRenderer) showCollection(workspaceRenderer(todoListCollection));
+  if (workspaceRenderer) showCollection(todoListCollection);
   syncJsonEditor();
 };
 
@@ -475,9 +475,9 @@ const initialize = async () => {
   switchRenderer(selector.value);
 
   try {
-    const { render } = await loadRenderer('ejs');
-    workspaceRenderer = render;
-    showCollection(workspaceRenderer(todoListCollection));
+    const { mount } = await loadRenderer('lit-html').catch(() => loadRenderer('ejs'));
+    workspaceRenderer = mount;
+    showCollection(todoListCollection);
   } catch (error) {
     document.querySelector('#renderer-error').textContent ||= 'Could not load the to-do list. Reload the page.';
     console.error(error);
