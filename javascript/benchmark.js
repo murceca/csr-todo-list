@@ -1,4 +1,4 @@
-import { fetchTemplate, compileRenderer } from './render.js?v=12';
+import { fetchTemplate, compileRenderer } from './render.js?v=14';
 
 const createFixture = (taskCount) => {
   const lists = [
@@ -36,7 +36,7 @@ const nextPaint = () => new Promise((resolve) => {
   requestAnimationFrame(() => setTimeout(resolve, 0));
 });
 
-const measureToggleMutations = (stage, renderFn, collection) => {
+const measureToggleMutations = (stage, renderer, collection) => {
   const targetList = collection.find((l) => l.items.length > 0);
   const targetItem = targetList.items[0];
   let added = 0;
@@ -50,7 +50,7 @@ const measureToggleMutations = (stage, renderFn, collection) => {
   });
   observer.observe(stage, { childList: true, subtree: true });
   targetItem.checked = !targetItem.checked;
-  stage.innerHTML = renderFn(collection);
+  renderer.mount(stage, renderer.generate(collection));
   observer.takeRecords().forEach((record) => {
     added += record.addedNodes.length;
     removed += record.removedNodes.length;
@@ -59,8 +59,11 @@ const measureToggleMutations = (stage, renderFn, collection) => {
   return { added, removed };
 };
 
-const runEngineBenchmark = async (engine, taskCount, samples, stage, statusEl) => {
+const runEngineBenchmark = async (engine, taskCount, samples, stageRoot, statusEl) => {
   statusEl.textContent = `Running ${engine.toUpperCase()} (${taskCount} tasks, ${samples} samples)…`;
+  const stage = document.createElement('div');
+  stage.className = 'task-grid';
+  stageRoot.replaceChildren(stage);
   await nextPaint();
 
   const coldStart = performance.now();
@@ -72,7 +75,7 @@ const runEngineBenchmark = async (engine, taskCount, samples, stage, statusEl) =
   const fetchWarmMs = performance.now() - warmStart;
 
   const compileStart = performance.now();
-  const renderFn = compileRenderer(engine, template);
+  const renderer = await compileRenderer(engine, template);
   const compileMs = performance.now() - compileStart;
 
   const fixture = createFixture(taskCount);
@@ -84,36 +87,36 @@ const runEngineBenchmark = async (engine, taskCount, samples, stage, statusEl) =
 
   for (let i = 0; i < samples; i++) {
     const t0 = performance.now();
-    const html = renderFn(fixture);
+    const generated = renderer.generate(fixture);
     const t1 = performance.now();
-    stage.innerHTML = html;
+    renderer.mount(stage, generated);
     const t2 = performance.now();
     genTimes.push(t1 - t0);
     domTimes.push(t2 - t1);
   }
 
   const domElements = stage.querySelectorAll('*').length;
-  const toggleMutations = measureToggleMutations(stage, renderFn, fixture);
+  const toggleMutations = measureToggleMutations(stage, renderer, fixture);
 
   for (let i = 0; i < samples; i++) {
     const list = fixture[1] ?? fixture[0];
 
     const addStart = performance.now();
     list.items.push({ text: `Bench add ${i}`, checked: false });
-    stage.innerHTML = renderFn(fixture);
+    renderer.mount(stage, renderer.generate(fixture));
     await nextPaint();
     addTimes.push(performance.now() - addStart);
     list.items.pop();
 
     const toggleStart = performance.now();
     list.items[0].checked = !list.items[0].checked;
-    stage.innerHTML = renderFn(fixture);
+    renderer.mount(stage, renderer.generate(fixture));
     await nextPaint();
     toggleTimes.push(performance.now() - toggleStart);
 
     const editStart = performance.now();
     list.items[0].text = `Edited ${i} & <safe>`;
-    stage.innerHTML = renderFn(fixture);
+    renderer.mount(stage, renderer.generate(fixture));
     await nextPaint();
     editTimes.push(performance.now() - editStart);
   }

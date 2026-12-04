@@ -1,10 +1,47 @@
-# csr-todo-list
+<p align="center">
+  <img src="logo.svg" alt="csr-todo-list logo" width="64" height="64">
+</p>
 
-A browser-based to-do list manager that demonstrates client-side rendering with multiple template engines. Create and remove lists and items, edit the collection as JSON, and inspect the source of the selected template. The app stores the collection in your browser using `localStorage`.
+<h1 align="center">csr-todo-list</h1>
 
-The app is hosted on [GitHub Pages](https://murceca.github.io/csr-todo-list/). Changes to asset paths or build tooling must remain compatible with the `/csr-todo-list/` base path.
+<p align="center">
+  A zero-build, client-side to-do list manager and template-engine lab — compare 7 rendering engines, edit live JSON, and benchmark real browser DOM performance.
+</p>
 
-The app versions its local stylesheet, JavaScript modules, and template requests so browsers can load a consistent set of files after a release.
+<p align="center">
+  <a href="https://murceca.github.io/csr-todo-list/">Live App</a> ·
+  <a href="https://murceca.github.io/csr-todo-list/benchmark.html">Template Benchmark</a>
+</p>
+
+---
+
+## Highlights
+
+- **Dedicated template preview (7 engines):** Switch between **EJS** (default), **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, and **Handlebars**, and toggle between **Preview** and **Source** without disrupting keyboard focus, task drafts, or unapplied JSON edits.
+- **Fast, keyboard-friendly task workspace:** Create lists, add tasks inline (`Enter` to submit, `Escape` to clear, automatic focus return), edit list names and task text inline, and track per-list completion counts across **All**, **Active**, and **Completed** filters.
+- **Undo deletion:** Restore the most recent deleted task or list to its exact original position and completion state while preserving any edits made afterward.
+- **Live JSON editor & file import/export:** Edit the collection directly with draft protection (`Reset draft` / `Apply JSON`), export the live collection as `.json`, or import `.json` files with validation, a review summary, and live-edit warnings.
+- **Zero-build & GitHub Pages ready:** Static HTML, CSS, ES modules, and CDN-hosted engines with versioned asset URLs (`?v=`) and `/csr-todo-list/` base-path compatibility.
+
+---
+
+## Benchmark: 20, 200, and 2,000 Tasks
+
+Open **Benchmark** from the page header (or `benchmark.html`) to compare engines on identical deterministic fixtures of **20**, **200**, and **2,000** tasks (stress case).
+
+![Template benchmark results across 20, 200, and 2,000 tasks](docs/benchmark-results.png)
+
+### Key takeaways from the 2,000-task stress run
+
+- **Small & medium collections (20–200 tasks):** All 7 engines stay responsive (`~8–13 ms` p50 interaction latency), with **EJS**, **Mustache**, **Eta**, **Nunjucks**, **Handlebars**, and **lit-html** all clustering around `8–11 ms`.
+- **Large collections (2,000 tasks, 8,492 DOM nodes):** String-based `innerHTML` engines replace 83 DOM nodes per toggle (`~69–125 ms` p50, `272–2,258 ms` p95), whereas **lit-html** patches only the changed node in place (`+0 / -0` DOM mutations, `8–9 ms` p50, `9–40 ms` p95).
+
+### Metrics & reproducibility
+
+- **Metrics recorded:** Cold/warm template fetch, compile time, HTML generation (`p50`/`p95`), DOM insertion (`p50`), end-to-end Add/Toggle/Edit interaction-to-next-paint latency (`p50` and `p95`), total DOM element count, toggle DOM additions/removals (`MutationObserver`), and script transfer sizes (`PerformanceResourceTiming`).
+- **Reproduce:** Use a clean browser profile, choose fixture sizes and sample count (15 samples in the capture above), click **Run benchmark**, and use **Export JSON** to save the report with browser `userAgent`, sample count, and timestamp.
+
+---
 
 ## Run locally
 
@@ -16,50 +53,51 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8000/`. The browser needs network access to load the template engines from CDNs.
 
-## Rendering templates
+---
 
-The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between EJS (the default), Mustache, Nunjucks, and Handlebars. Switching preview engines leaves the interactive task workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
+## Using the app
 
-## Editing tasks
+### Rendering templates
 
-List names, item text, and checkbox changes save as you edit. If browser storage is unavailable, the app shows a warning and keeps the latest changes in memory for the current tab.
+The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between **EJS**, **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, and **Handlebars**. Switching preview engines leaves the interactive task workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
 
-Use **New list** in the task toolbar. To add a task, type into the field at the bottom of a list and press Enter or select **Add task**. Escape clears the unfinished entry. After adding a task, focus returns to the field so you can enter another one. Completed tasks stay visible with a checked box and crossed-out text.
+### Editing tasks
 
-Each list shows its completion count. Use **All**, **Active**, or **Completed** to filter the visible tasks across lists. The count always covers the entire list.
+List names, item text, and checkbox changes save as you edit to `localStorage` (`todoListCollection`). If browser storage is unavailable, the app shows a warning and keeps the latest changes in memory for the current tab.
 
-Deleting a task or list shows an **Undo** banner for the most recent deletion. Selecting **Undo** restores it to its original position (including completion state) while keeping any edits or additions made after the deletion. Applying JSON clears any pending undo.
+Use **New list** in the task toolbar. To add a task, type into the field at the bottom of a list and press `Enter` or select **Add task** (`Escape` clears the unfinished entry). Focus returns to the field so you can enter another task. Each list shows its completion count across all tasks, even when filtered by **All**, **Active**, or **Completed**.
 
-## Editing the collection as JSON
+Deleting a task or list shows an **Undo** banner for the most recent deletion, restoring it to its original position (including completion state) while keeping later edits. Applying JSON or an import clears any pending undo.
 
-The **JSON** and **Rendering Template** panels sit above the task lists. Drag the handle at the bottom-right corner of the JSON editor to resize it. When the panels are side by side, the template panel (preview and source) follows the editor's height. When the panels stack on narrow screens, only the JSON editor resizes.
+### Editing & importing JSON
 
-Edit the JSON and select **Apply JSON**. The collection must be an array of lists, each with a text `name` and an `items` array. Each item needs text in `text` and a Boolean `checked` value. An empty array clears the collection.
+The **JSON** and **Rendering Template** panels sit above the task lists. Drag the bottom-right corner of the JSON editor to resize it; on desktop, the template panel (preview and source) follows the editor's height.
 
-Invalid JSON stays in the editor for correction. Renderer switches preserve drafts. If the live collection changes while a draft is open, copy the draft and use **Reset draft** to refresh the editor before merging your changes.
+Edit the JSON and select **Apply JSON** (an array of `{ name, items: [{ text, checked }] }` objects, or `[]` to clear). Invalid JSON stays in the editor for correction, and **Reset draft** refreshes the editor from the latest collection.
 
-Use **Export JSON** in the page header to download the live collection as a `.json` file. Use **Import JSON** to validate a `.json` file and review its filename and counts before selecting **Apply import** or **Cancel**. Unreadable or malformed files leave the current collection and any open JSON draft unchanged. If you edit tasks while an import is open for review, the review banner warns you before applying.
+Use **Export JSON** in the page header to download the live collection as a `.json` file. Use **Import JSON** to validate a `.json` file and review its filename and counts before selecting **Apply import** or **Cancel**. Unreadable or malformed files leave current data and any open JSON draft unchanged.
 
-## Browser smoke checks
+---
 
-Use a test browser profile and open the developer console. Record the browser and renderer when a check fails.
+## Verification & tests
+
+Run the JSON validation tests with Node.js 22.12 or newer:
+
+```sh
+node --test tests/collection-json.test.mjs
+```
+
+### Browser smoke checks
+
+Use a test browser profile with the developer console open:
 
 1. Open the page with fresh storage and confirm the sample lists render. Repeat with an existing collection and confirm it loads.
-2. Create and delete a list and a task. Confirm Enter adds a task once, Escape clears the unfinished entry, and blank entries are ignored. Click outside a list and check the console for errors.
+2. Create and delete a list and a task. Confirm `Enter` adds a task once, `Escape` clears the unfinished entry, and blank entries are ignored.
 3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
-5. Select each available preview engine (EJS, Mustache, Nunjucks, Handlebars) and toggle between **Preview** and **Source**. Confirm that the preview renders the committed collection (including escaping, empty lists, and checked tasks) while preserving keyboard focus and any open JSON draft. Switch twice in quick succession and check that the last selection remains active. Block a template request in developer tools and verify that the previous preview stays visible and the selector is restored.
-6. Open the page at desktop and mobile widths and check that both panels come before the tasks. Resize the JSON editor and check that the template source follows its height on desktop. Type a JSON draft, then add a list and switch engines. Check that the draft stays in the editor and can be reset.
-7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All** and confirm the expected tasks remain.
-8. Delete a task (including the last task in a list) and a list, then select **Undo** and verify each returns to its original position with its completion state, completion count, focus, and persistence after reload. Edit or add tasks before selecting **Undo** and confirm those changes are kept. Delete a task under an active filter, select **Undo**, and verify the count and visibility. Finally, delete an item, apply valid JSON, and confirm the **Undo** banner clears.
-9. Export the live collection with **Export JSON** (including an empty collection and a collection containing spaces and non-ASCII characters), then import it back with **Import JSON** and confirm the review summary and round-trip result. Test malformed JSON and incompatible structures to confirm current data and any pending JSON draft stay intact. Test importing a valid file with a filename containing spaces and non-ASCII characters while a JSON draft is open, edit a task during review to verify the live-change warning, and confirm **Apply import** and **Cancel** behave as expected.
-10. Open `benchmark.html` over HTTP, run **EJS vs Mustache** at 20, 200, and 2,000 tasks, and confirm the table reports fetch, compile, generation, DOM insertion, add/toggle/edit p50/p95 latencies, DOM node counts, and toggle mutations.
-
-## Benchmarking
-
-Open **Benchmark** from the page header (or `benchmark.html`) to run repeatable browser benchmarks on identical deterministic fixtures of **20**, **200**, and **2,000** tasks (stress case).
-
-- **Metrics recorded**: cold/warm template fetch, compile time, HTML generation (p50/p95), DOM insertion (p50), end-to-end add/toggle/edit interaction-to-next-paint latency (p50 and p95), DOM element count, DOM node additions/removals on toggle, and script transfer sizes (`PerformanceResourceTiming`).
-- **Reproducibility**: Use a clean browser profile, record the browser version, device/throttling profile, cache state (warm vs disabled cache in DevTools), sample count, and commit hash, and export the JSON report via **Export JSON**.
-
-Run the JSON validation tests with `node --test tests/collection-json.test.mjs` using Node.js 22.12 or newer.
+5. Select each preview engine (EJS, Mustache, Eta, lit-html, LiquidJS, Nunjucks, Handlebars) and toggle between **Preview** and **Source**. Confirm escaping, empty lists, checked tasks, focus preservation, and draft preservation. Block a template request in DevTools and verify the previous preview stays visible and the selector is restored.
+6. Check desktop and mobile widths, resize the JSON editor on desktop, and confirm drafts stay intact across live edits and engine switches.
+7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All**.
+8. Delete a task (including the last task in a list) and a list, then select **Undo** and verify position, completion state, counts, focus, and reload persistence. Verify **Undo** under an active filter and clearing on **Apply JSON**.
+9. Export and re-import collections (including empty collections and filenames/text with spaces and non-ASCII characters), test malformed/incompatible files, edit tasks during import review, and verify **Apply import** and **Cancel**.
+10. Open `benchmark.html` over HTTP, run **All 7 engines** at 20, 200, and 2,000 tasks, and confirm all metrics and **Export JSON** work without errors.
