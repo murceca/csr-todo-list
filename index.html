@@ -8,15 +8,15 @@
   <title>Client-side rendering To-Do List Manager</title>
   <meta name="description" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=16">
-  <link rel="stylesheet" href="main.css?v=16">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=17">
+  <link rel="stylesheet" href="main.css?v=17">
 </head>
 
 <body>
   <main class="workspace">
     <header class="workspace-header">
       <div class="brand">
-        <img src="logo.svg?v=16" alt="" class="brand-logo" width="48" height="48">
+        <img src="logo.svg?v=17" alt="" class="brand-logo" width="48" height="48">
         <h1>To-Do Lists</h1>
       </div>
       <div class="collection-actions">
@@ -26,6 +26,28 @@
         <input type="file" accept=".json,application/json" data-model="import-json-file" hidden>
       </div>
     </header>
+    <section class="intro-banner" aria-label="About this app">
+      <div class="intro-copy">
+        <p>
+          This project is designed to compare popular engines - like <strong>React</strong>, <strong>Vue</strong>,
+          <strong>EJS</strong>, <strong>Handlebars</strong>, <strong>Mustache</strong>, <strong>and more</strong> -
+          using the same to-do lists. <a href="benchmark.html">Run the built-in benchmark</a> to see which engine is
+          faster and how each handles up
+          to 2,000 tasks.
+        </p>
+        <ul class="intro-pills" aria-label="Features">
+          <li>Multi-engine preview</li>
+          <li>Live JSON &amp; import/export</li>
+          <li>Undo &amp; filters</li>
+          <li>No build step</li>
+        </ul>
+      </div>
+      <a class="intro-benchmark" href="benchmark.html">
+        <span class="intro-benchmark-eyebrow">Benchmark</span>
+        <strong>8–9 ms vs 60–203 ms at 2,000 tasks</strong>
+        <span class="intro-benchmark-meta">Measure render speed and page updates across engines →</span>
+      </a>
+    </section>
     <div class="collection-tools">
       <section class="collection-panel">
         <div class="panel-header">
@@ -44,8 +66,10 @@
           <h2>Rendering Template</h2>
           <div class="collection-actions">
             <div class="preview-mode-toggle" role="group" aria-label="Template panel view">
-              <button type="button" class="button button-quiet" data-preview-mode="preview" aria-pressed="true">Preview</button>
-              <button type="button" class="button button-quiet" data-preview-mode="source" aria-pressed="false">Source</button>
+              <button type="button" class="button button-quiet" data-preview-mode="preview"
+                aria-pressed="true">Preview</button>
+              <button type="button" class="button button-quiet" data-preview-mode="source"
+                aria-pressed="false">Source</button>
             </div>
             <select id="rendering-engine" aria-label="Preview rendering engine" data-model="rendering-engine"
               aria-describedby="renderer-error"></select>
@@ -89,7 +113,7 @@
       <div id="todo-list-collection-container" class="task-grid"></div>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.9/ejs.min.js" 
+  <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.9/ejs.min.js"
     integrity="sha256-0rgfHeWzCumX4KhMei2fyXeBSjZLcoSsUNpaXX5dYVI=" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/mustache@4.2.0/mustache.min.js"
     integrity="sha256-1/0GA1EkYejtvYFoa+rSq4LfM4m5zKI13Z1bQIhI4Co=" crossorigin="anonymous"></script>
@@ -97,11 +121,12 @@
     integrity="sha256-EGJy68rSJ5yMBtcxxDY8M960mwDs7XCw339hiCyKh/A=" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/liquidjs@10.19.0/dist/liquid.browser.min.js"
     integrity="sha256-shbRj7dcCgP04oAp2m3RKzmXMFtmKlh47jrIL7s8O9g=" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/nunjucks@3.2.4/browser/nunjucks.min.js" 
+  <script src="https://cdn.jsdelivr.net/npm/nunjucks@3.2.4/browser/nunjucks.min.js"
     integrity="sha256-k3aSiLPrY//wLUBAa6TS1J9Itw8xV2zcMw7n9iaFbz8=" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js" 
-    integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="javascript/main.js?v=16" type="module" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js"
+    integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="javascript/main.js?v=17" type="module" async defer></script>
 </body>
 
 </html>

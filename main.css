@@ -126,6 +126,100 @@ h1 {
   font-size: 0.9375rem;
 }
 
+.intro-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+  margin-bottom: 1rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.intro-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.intro-copy code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--paper);
+  font: 0.8125rem Consolas, ui-monospace, monospace;
+}
+
+.intro-copy a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 0.18em;
+}
+
+.intro-copy a:hover { color: var(--accent-hover); }
+
+.intro-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-pills li {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.intro-benchmark {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.intro-benchmark:hover {
+  border-color: var(--accent);
+  background: #dfece2;
+}
+
+.intro-benchmark-eyebrow {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.intro-benchmark strong {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.intro-benchmark-meta {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .button,
 #rendering-engine {
   display: inline-flex;
@@ -542,6 +636,7 @@ textarea.collection-code { resize: vertical; }
 @media (max-width: 48rem) {
   .workspace { width: calc(100% - 2rem); }
 
+  .intro-banner,
   .collection-tools,
   .task-grid { grid-template-columns: minmax(0, 1fr); }
 
