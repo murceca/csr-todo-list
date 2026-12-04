@@ -62,6 +62,21 @@ const availableRenderingOptions = {
     file: './templates/todo-list-collection.hbs',
     compile: (template) => Handlebars.compile(template),
     render: (template, data) => Handlebars.compile(template)(data)
+  },
+  react: {
+    name: 'React',
+    file: './templates/todo-list-collection.react.js',
+    isModule: true
+  },
+  vue: {
+    name: 'Vue',
+    file: './templates/todo-list-collection.vue.js',
+    isModule: true
+  },
+  preact: {
+    name: 'Preact',
+    file: './templates/todo-list-collection.preact.js',
+    isModule: true
   }
 };
 
@@ -84,13 +99,10 @@ export const compileRenderer = async (renderingEngine, template) => {
   if (activeRenderingOption.isModule) {
     const moduleUrl = new URL(activeRenderingOption.file, document.baseURI);
     moduleUrl.search = new URL(import.meta.url).search;
-    const [{ buildTemplate }, { render }] = await Promise.all([
-      import(moduleUrl.href),
-      import('https://esm.sh/lit-html@3.2.1')
-    ]);
+    const { buildTemplate, mountTemplate } = await import(moduleUrl.href);
     return {
       generate: (todoListCollection) => buildTemplate(todoListCollection),
-      mount: (container, generated) => render(generated, container)
+      mount: (container, generated) => mountTemplate(generated, container)
     };
   }
   const compiled = activeRenderingOption.compile(template);

@@ -34,6 +34,10 @@ export const buildTemplate = (todoListCollection) => html`
     `)}
 `;
 
+export const mountTemplate = (templateResult, container) => {
+  render(templateResult, container);
+};
+
 export const renderCollection = (todoListCollection, container) => {
-  render(buildTemplate(todoListCollection), container);
+  mountTemplate(buildTemplate(todoListCollection), container);
 };
