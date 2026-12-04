@@ -1,4 +1,4 @@
-import { fetchTemplate, compileRenderer } from './render.js?v=16';
+import { fetchTemplate, compileRenderer } from './render.js?v=17';
 
 const createFixture = (taskCount) => {
   const lists = [
