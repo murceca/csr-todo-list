@@ -33,8 +33,8 @@ Open **Benchmark** from the page header (or `benchmark.html`) to compare engines
 
 ### Key takeaways from the 2,000-task stress run
 
-- **Small & medium collections (20–200 tasks):** All 7 engines stay responsive (`~8–13 ms` p50 interaction latency), with **EJS**, **Mustache**, **Eta**, **Nunjucks**, **Handlebars**, and **lit-html** all clustering around `8–11 ms`.
-- **Large collections (2,000 tasks, 8,492 DOM nodes):** String-based `innerHTML` engines replace 83 DOM nodes per toggle (`~69–125 ms` p50, `272–2,258 ms` p95), whereas **lit-html** patches only the changed node in place (`+0 / -0` DOM mutations, `8–9 ms` p50, `9–40 ms` p95).
+- **Small & medium collections (20–200 tasks):** All 10 engines stay responsive (`~7–13 ms` p50 interaction latency).
+- **Large collections (2,000 tasks, 8,492 DOM nodes):** String-based `innerHTML` engines replace 83 DOM nodes per toggle (`60–203 ms` p50, `270–16,448 ms` p95), whereas DOM-diffing engines (**lit-html**, **Vue**, **Preact**, **React**) patch in place (`+0 / -0` DOM mutations) — with **lit-html** (`8–9 ms` p50), **Vue** (`9 ms` p50), and **Preact** (`10–11 ms` p50) staying near `10 ms`, and **React** (`18–22 ms` p50) right behind.
 
 ### Metrics & reproducibility
 
@@ -97,9 +97,9 @@ Use a test browser profile with the developer console open:
 2. Create and delete a list and a task. Confirm `Enter` adds a task once, `Escape` clears the unfinished entry, and blank entries are ignored.
 3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
-5. Select each preview engine (EJS, Mustache, Eta, lit-html, LiquidJS, Nunjucks, Handlebars) and toggle between **Preview** and **Source**. Confirm escaping, empty lists, checked tasks, focus preservation, and draft preservation. Block a template request in DevTools and verify the previous preview stays visible and the selector is restored.
+5. Select each preview engine (EJS, Mustache, Eta, lit-html, LiquidJS, Nunjucks, Handlebars, React, Vue, Preact) and toggle between **Preview** and **Source**. Confirm escaping, empty lists, checked tasks, focus preservation, and draft preservation. Block a template request in DevTools and verify the previous preview stays visible and the selector is restored.
 6. Check desktop and mobile widths, resize the JSON editor on desktop, and confirm drafts stay intact across live edits and engine switches.
 7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All**.
 8. Delete a task (including the last task in a list) and a list, then select **Undo** and verify position, completion state, counts, focus, and reload persistence. Verify **Undo** under an active filter and clearing on **Apply JSON**.
 9. Export and re-import collections (including empty collections and filenames/text with spaces and non-ASCII characters), test malformed/incompatible files, edit tasks during import review, and verify **Apply import** and **Cancel**.
-10. Open `benchmark.html` over HTTP, run **All 7 engines** at 20, 200, and 2,000 tasks, and confirm all metrics and **Export JSON** work without errors.
+10. Open `benchmark.html` over HTTP, run **All 10 engines** at 20, 200, and 2,000 tasks, and confirm all metrics and **Export JSON** work without errors.
