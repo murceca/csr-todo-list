@@ -1,0 +1,14 @@
+{
+  "name": "csr-todo-list",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint --ext .js,.mjs javascript/ tests/ templates/todo-list-collection.lit.js",
+    "test": "node --test tests/collection-json.test.mjs",
+    "smoke": "node --test tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "playwright": "^1.50.0"
+  }
+}

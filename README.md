@@ -59,7 +59,7 @@ Open `http://127.0.0.1:8000/`. The browser needs network access to load the temp
 
 ### Rendering templates
 
-The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between **EJS**, **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, and **Handlebars**. Switching preview engines leaves the interactive task workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for future work and needs a browser-compatible adapter before it can be selected.
+The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between **EJS**, **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, and **Handlebars**. The main interactive task workspace renders with **lit-html** (falling back to **EJS**) for in-place DOM updates, while switching preview engines leaves the workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for reference; see [docs/pug-evaluation.md](docs/pug-evaluation.md) for the browser-adapter evaluation.
 
 ### Editing tasks
 
@@ -81,10 +81,12 @@ Use **Export JSON** in the page header to download the live collection as a `.js
 
 ## Verification & tests
 
-Run the JSON validation tests with Node.js 22.12 or newer:
+Run the JSON validation tests, ESLint, and Playwright browser smoke checks with Node.js 22.12 or newer:
 
 ```sh
-node --test tests/collection-json.test.mjs
+npm test
+npm run lint
+npm run smoke
 ```
 
 ### Browser smoke checks
