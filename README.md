@@ -5,7 +5,7 @@
 <h1 align="center">csr-todo-list</h1>
 
 <p align="center">
-  A zero-build, client-side to-do list manager and template-engine lab — compare 7 rendering engines, edit live JSON, and benchmark real browser DOM performance.
+  A zero-build, client-side to-do list manager and template-engine lab — compare 10 rendering engines, edit live JSON, and benchmark real browser DOM performance.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 ## Highlights
 
-- **Dedicated template preview (7 engines):** Switch between **EJS** (default), **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, and **Handlebars**, and toggle between **Preview** and **Source** without disrupting keyboard focus, task drafts, or unapplied JSON edits.
+- **Dedicated template preview (10 engines):** Switch between **EJS** (default), **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, **Handlebars**, **React**, **Vue**, and **Preact**, and toggle between **Preview** and **Source** without disrupting keyboard focus, task drafts, or unapplied JSON edits.
 - **Fast, keyboard-friendly task workspace:** Create lists, add tasks inline (`Enter` to submit, `Escape` to clear, automatic focus return), edit list names and task text inline, and track per-list completion counts across **All**, **Active**, and **Completed** filters.
 - **Undo deletion:** Restore the most recent deleted task or list to its exact original position and completion state while preserving any edits made afterward.
 - **Live JSON editor & file import/export:** Edit the collection directly with draft protection (`Reset draft` / `Apply JSON`), export the live collection as `.json`, or import `.json` files with validation, a review summary, and live-edit warnings.
@@ -59,7 +59,7 @@ Open `http://127.0.0.1:8000/`. The browser needs network access to load the temp
 
 ### Rendering templates
 
-The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between **EJS**, **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, and **Handlebars**. The main interactive task workspace renders with **lit-html** (falling back to **EJS**) for in-place DOM updates, while switching preview engines leaves the workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for reference; see [docs/pug-evaluation.md](docs/pug-evaluation.md) for the browser-adapter evaluation.
+The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between **EJS**, **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, **Handlebars**, **React**, **Vue**, and **Preact**. The main interactive task workspace renders with **lit-html** (falling back to **EJS**) for in-place DOM updates, while switching preview engines leaves the workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for reference; see [docs/pug-evaluation.md](docs/pug-evaluation.md) for the browser-adapter evaluation.
 
 ### Editing tasks
 

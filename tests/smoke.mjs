@@ -88,7 +88,7 @@ test('browser smoke checks under /csr-todo-list/', async () => {
 
     // Switch preview engines while keeping JSON draft
     await page.fill('#collection-json', '[');
-    for (const engine of ['mustache', 'eta', 'lit-html', 'liquidjs', 'nunjucks', 'handlebars', 'ejs']) {
+    for (const engine of ['mustache', 'eta', 'lit-html', 'liquidjs', 'nunjucks', 'handlebars', 'react', 'vue', 'preact', 'ejs']) {
       await page.selectOption('#rendering-engine', engine);
       await page.waitForTimeout(100);
     }
