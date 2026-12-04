@@ -1,10 +1,10 @@
-import { h, render } from 'https://esm.sh/preact@10.25.4';
+import { Fragment, h, render } from 'https://esm.sh/preact@10.25.4';
 import htm from 'https://esm.sh/htm@3.1.1';
 
 const html = htm.bind(h);
 
 export const buildTemplate = (todoListCollection) => html`
-  <div>
+  <${Fragment}>
     ${todoListCollection.length === 0
       ? html`<p class="empty-state">No lists yet. Select New list to get started.</p>`
       : todoListCollection.map((todoList, todoListId) => html`
@@ -36,7 +36,7 @@ export const buildTemplate = (todoListCollection) => html`
           </footer>
         </article>
       `)}
-  </div>
+  <//>
 `;
 
 export const mountTemplate = (vnode, container) => {
