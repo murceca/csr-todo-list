@@ -1,0 +1,35 @@
+name: Suggest an engine
+description: Propose a template engine or UI library for the preview and benchmark
+labels: [enhancement, engine]
+body:
+  - type: input
+    id: engine
+    attributes:
+      label: Engine or library
+      placeholder: Pug, Svelte, Solid, Alpine.js ...
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Project link
+      description: Website, repository, or npm page.
+    validations:
+      required: true
+  - type: textarea
+    id: browser-build
+    attributes:
+      label: Can it run in the browser without a build step?
+      description: Link to a CDN or ES module build if you know one. See CONTRIBUTING.md for what an engine needs.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it a useful comparison?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to open a pull request for this
