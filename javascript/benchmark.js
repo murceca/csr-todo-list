@@ -1,4 +1,4 @@
-import { fetchTemplate, compileRenderer } from './render.js?v=17';
+import { fetchTemplate, compileRenderer, renderingOptions } from './render.js?v=19';
 
 const createFixture = (taskCount) => {
   const lists = [
@@ -204,6 +204,72 @@ const renderReport = (report) => {
 
 let lastReport = null;
 
+const listFormatter = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
+
+const getSelectedEngines = () => [...document.querySelectorAll('#engine-selector input:checked')]
+  .map((input) => ({ engine: input.value, label: input.dataset.label }));
+
+const syncEngineSelection = () => {
+  const selected = getSelectedEngines();
+  const total = renderingOptions.length;
+  const subtitle = document.querySelector('#benchmark-subtitle');
+  const trigger = document.querySelector('#engine-dropdown-label');
+  const runBtn = document.querySelector('#run-benchmark');
+
+  runBtn.disabled = selected.length === 0;
+  if (selected.length === 0) {
+    trigger.textContent = 'None (0)';
+    subtitle.textContent = 'Select at least one engine to benchmark on identical 20, 200, and 2,000-task fixtures.';
+  } else if (selected.length === total) {
+    trigger.textContent = `All (${total})`;
+    subtitle.textContent = `Compare all ${total} engines on identical 20, 200, and 2,000-task fixtures.`;
+  } else if (selected.length === 1) {
+    trigger.textContent = selected[0].label;
+    subtitle.textContent = `Benchmark ${selected[0].label} on identical 20, 200, and 2,000-task fixtures.`;
+  } else if (selected.length <= 3) {
+    trigger.textContent = `${selected.length} selected`;
+    subtitle.textContent = `Compare ${listFormatter.format(selected.map((s) => s.label))} on identical 20, 200, and 2,000-task fixtures.`;
+  } else {
+    trigger.textContent = `${selected.length} selected`;
+    subtitle.textContent = `Compare ${selected.length} engines (${selected.slice(0, 3).map((s) => s.label).join(', ')}, …) on identical 20, 200, and 2,000-task fixtures.`;
+  }
+};
+
+const initEngineSelector = () => {
+  const dropdown = document.querySelector('#engine-dropdown');
+  const selector = document.querySelector('#engine-selector');
+  for (const [engine, label] of renderingOptions) {
+    const optionLabel = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = engine;
+    checkbox.dataset.label = label;
+    checkbox.checked = true;
+    const text = document.createElement('span');
+    text.textContent = label;
+    optionLabel.append(checkbox, text);
+    selector.append(optionLabel);
+  }
+  selector.addEventListener('change', syncEngineSelection);
+  document.querySelector('#select-all-engines').addEventListener('click', () => {
+    selector.querySelectorAll('input').forEach((input) => { input.checked = true; });
+    syncEngineSelection();
+  });
+  document.querySelector('#clear-engines').addEventListener('click', () => {
+    selector.querySelectorAll('input').forEach((input) => { input.checked = false; });
+    syncEngineSelection();
+  });
+  document.addEventListener('click', (event) => {
+    if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dropdown.open) dropdown.open = false;
+  });
+  syncEngineSelection();
+};
+
+initEngineSelector();
+
 document.querySelector('#run-benchmark').addEventListener('click', async () => {
   const runBtn = document.querySelector('#run-benchmark');
   const exportBtn = document.querySelector('#export-benchmark');
@@ -212,7 +278,8 @@ document.querySelector('#run-benchmark').addEventListener('click', async () => {
 
   const sizeValue = document.querySelector('#fixture-size').value;
   const sizes = sizeValue === 'all' ? [20, 200, 2000] : [Number(sizeValue)];
-  const engines = document.querySelector('#engine-scope').value.split(',');
+  const engines = getSelectedEngines().map((s) => s.engine);
+  if (engines.length === 0) return;
   const samples = Math.max(3, Math.min(100, Number(document.querySelector('#sample-count').value) || 15));
 
   runBtn.disabled = true;
