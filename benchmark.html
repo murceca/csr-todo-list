@@ -7,18 +7,18 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>Template Benchmark — csr-todo-list</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=17">
-  <link rel="stylesheet" href="main.css?v=17">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=19">
+  <link rel="stylesheet" href="main.css?v=19">
 </head>
 
 <body>
   <main class="workspace">
     <header class="workspace-header">
       <div class="brand">
-        <img src="logo.svg?v=17" alt="" class="brand-logo" width="48" height="48">
+        <img src="logo.svg?v=19" alt="" class="brand-logo" width="48" height="48">
         <div>
           <h1>Template Benchmark</h1>
-          <p class="workspace-subtitle">Compare EJS and Mustache on identical 20, 200, and 2,000-task fixtures.</p>
+          <p id="benchmark-subtitle" class="workspace-subtitle">Compare all 10 engines on identical 20, 200, and 2,000-task fixtures.</p>
         </div>
       </div>
       <div class="collection-actions">
@@ -41,15 +41,21 @@
               <option value="all">All (20, 200, 2,000)</option>
             </select>
           </label>
-          <label class="benchmark-field">
+          <div class="benchmark-field">
             <span>Engines</span>
-            <select id="engine-scope">
-              <option value="ejs,mustache" selected>EJS vs Mustache</option>
-              <option value="ejs,mustache,eta,lit-html,liquidjs">Top 5 (EJS, Mustache, Eta, lit-html, LiquidJS)</option>
-              <option value="lit-html,react,vue,preact">DOM engines (lit-html, React, Vue, Preact)</option>
-              <option value="ejs,mustache,eta,lit-html,liquidjs,nunjucks,handlebars,react,vue,preact">All 10 engines</option>
-            </select>
-          </label>
+            <details id="engine-dropdown" class="engine-dropdown">
+              <summary id="engine-dropdown-label" class="engine-dropdown-trigger">All (10)</summary>
+              <div class="engine-dropdown-menu">
+                <div class="engine-dropdown-actions">
+                  <button type="button" class="button button-quiet" id="select-all-engines">All</button>
+                  <button type="button" class="button button-quiet" id="clear-engines">None</button>
+                </div>
+                <fieldset id="engine-selector" class="engine-checklist" aria-label="Engines to benchmark">
+                  <legend class="visually-hidden">Engines</legend>
+                </fieldset>
+              </div>
+            </details>
+          </div>
           <label class="benchmark-field">
             <span>Samples</span>
             <input id="sample-count" type="number" min="3" max="100" value="15">
@@ -80,7 +86,7 @@
     integrity="sha256-k3aSiLPrY//wLUBAa6TS1J9Itw8xV2zcMw7n9iaFbz8=" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js"
     integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="javascript/benchmark.js?v=17" type="module" async defer></script>
+  <script src="javascript/benchmark.js?v=19" type="module" async defer></script>
 </body>
 
 </html>

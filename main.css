@@ -346,6 +346,95 @@ textarea.collection-code { resize: vertical; }
 
 .benchmark-field input { width: 4.5rem; }
 
+.engine-dropdown { position: relative; }
+
+.engine-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 8.5rem;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  list-style: none;
+}
+
+.engine-dropdown-trigger::-webkit-details-marker { display: none; }
+
+.engine-dropdown-trigger::after {
+  content: "▾";
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.engine-dropdown-trigger:hover { background: var(--accent-soft); }
+
+.engine-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 20;
+  min-width: 12.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.engine-dropdown-actions {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.engine-dropdown-actions .button {
+  flex: 1;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.engine-checklist {
+  display: grid;
+  gap: 0.15rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.engine-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.engine-checklist label:hover { background: var(--accent-soft); }
+
+.engine-checklist input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .benchmark-table-wrap {
   overflow-x: auto;
   margin-top: 0.75rem;
