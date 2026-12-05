@@ -1,21 +1,88 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>Template Benchmark — csr-todo-list</title>
+  <meta name="description" content="In-browser benchmark comparing React, Vue, Preact, lit-html, EJS, Mustache, Eta, LiquidJS, Nunjucks, and Handlebars on 20, 200, and 2,000 tasks.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/svg+xml" href="logo.svg?v=19">
-  <link rel="stylesheet" href="main.css?v=19">
+  <link rel="canonical" href="https://murceca.github.io/csr-todo-list/benchmark.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="csr-todo-list">
+  <meta property="og:title" content="Template Benchmark — csr-todo-list">
+  <meta property="og:description" content="Compare p50/p95 interaction latency and DOM mutations across 10 template and UI engines on 20, 200, and 2,000 tasks.">
+  <meta property="og:url" content="https://murceca.github.io/csr-todo-list/benchmark.html">
+  <meta property="og:image" content="https://murceca.github.io/csr-todo-list/docs/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="csr-todo-list template-engine benchmark">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Template Benchmark — csr-todo-list">
+  <meta name="twitter:description" content="Compare p50/p95 interaction latency and DOM mutations across 10 engines on 20, 200, and 2,000 tasks.">
+  <meta name="twitter:image" content="https://murceca.github.io/csr-todo-list/docs/social-preview.png">
+  <link rel="icon" type="image/svg+xml" href="logo.svg?v=20">
+  <link rel="stylesheet" href="main.css?v=20">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "Client-Side Template & UI Engine Benchmark (20, 200, and 2,000 Tasks)",
+          "url": "https://murceca.github.io/csr-todo-list/benchmark.html",
+          "description": "Repeatable browser benchmark comparing React, Vue, Preact, lit-html, EJS, Mustache, Eta, LiquidJS, Nunjucks, and Handlebars on identical deterministic to-do list fixtures.",
+          "author": {
+            "@type": "Person",
+            "name": "Svitlana Hryshchuk",
+            "url": "https://github.com/murceca"
+          },
+          "isPartOf": {
+            "@type": "WebApplication",
+            "name": "csr-todo-list",
+            "url": "https://murceca.github.io/csr-todo-list/"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Which template engine is fastest at 2,000 tasks?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "DOM-diffing engines stay fastest at 2,000 tasks (8,492 DOM nodes): lit-html (8-9 ms p50), Vue (9 ms p50), and Preact (10-11 ms p50) patch only changed nodes, whereas string innerHTML engines take 60-203 ms p50."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why do DOM-diffing engines show +0 / -0 toggle mutations?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "lit-html, Vue, Preact, and React update the existing checkbox property in place without adding or removing DOM elements, while string-based innerHTML engines replace 83 DOM nodes per toggle at 2,000 tasks."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does the benchmark measure interaction latency?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Each Add, Toggle, and Edit sample measures from data mutation through DOM update to the next browser paint using requestAnimationFrame and setTimeout(0), reporting both median (p50) and 95th percentile (p95) latency."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
 </head>
 
 <body>
   <main class="workspace">
     <header class="workspace-header">
       <div class="brand">
-        <img src="logo.svg?v=19" alt="" class="brand-logo" width="48" height="48">
+        <img src="logo.svg?v=20" alt="" class="brand-logo" width="48" height="48">
         <div>
           <h1>Template Benchmark</h1>
           <p id="benchmark-subtitle" class="workspace-subtitle">Compare all 10 engines on identical 20, 200, and 2,000-task fixtures.</p>
@@ -72,6 +139,51 @@
       </header>
       <div id="benchmark-stage"></div>
     </section>
+
+    <section class="collection-panel benchmark-summary" aria-label="Baseline findings and FAQ">
+      <h2>Baseline findings (2,000 tasks, 8,492 DOM nodes)</h2>
+      <p class="workspace-subtitle">
+        On small and medium lists (20–200 tasks), all 10 engines stay responsive at 7–13 ms median latency. Differences emerge at 2,000 tasks when toggling or editing a single item:
+      </p>
+      <div class="benchmark-table-wrap">
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Engine</th>
+              <th>Update model</th>
+              <th>Add / Toggle / Edit p50 (ms)</th>
+              <th>Toggle DOM mutations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>lit-html</td><td>In-place DOM diffing</td><td>9 / 8 / 8</td><td>+0 / -0</td></tr>
+            <tr><td>Vue</td><td>Virtual DOM</td><td>9 / 9 / 9</td><td>+0 / -0</td></tr>
+            <tr><td>Preact</td><td>Virtual DOM</td><td>11 / 10 / 11</td><td>+0 / -0</td></tr>
+            <tr><td>React</td><td>Virtual DOM (flushSync)</td><td>21 / 22 / 18</td><td>+0 / -0</td></tr>
+            <tr><td>EJS</td><td>String innerHTML</td><td>60 / 65 / 70</td><td>+83 / -83</td></tr>
+            <tr><td>Mustache</td><td>String innerHTML</td><td>69 / 65 / 74</td><td>+83 / -83</td></tr>
+            <tr><td>Handlebars</td><td>String innerHTML</td><td>76 / 72 / 67</td><td>+83 / -83</td></tr>
+            <tr><td>Nunjucks</td><td>String innerHTML</td><td>74 / 97 / 75</td><td>+83 / -83</td></tr>
+            <tr><td>LiquidJS</td><td>String innerHTML</td><td>128 / 131 / 132</td><td>+83 / -83</td></tr>
+            <tr><td>Eta</td><td>String innerHTML</td><td>175 / 192 / 203</td><td>+83 / -83</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="benchmark-faq">
+        <article>
+          <h3>Which engine is fastest at 2,000 tasks?</h3>
+          <p><strong>lit-html</strong> (8–9 ms p50), <strong>Vue</strong> (9 ms p50), and <strong>Preact</strong> (10–11 ms p50) stay near 10 ms because they patch only the changed node instead of rebuilding the list HTML.</p>
+        </article>
+        <article>
+          <h3>Why do DOM-diffing engines show +0 / -0 toggle mutations?</h3>
+          <p>They update the existing checkbox property in place without adding or removing DOM elements, whereas string <code>innerHTML</code> engines replace 83 DOM nodes per toggle.</p>
+        </article>
+        <article>
+          <h3>How is interaction latency measured?</h3>
+          <p>Each Add, Toggle, and Edit sample measures from data mutation through DOM update to the next browser paint via <code>requestAnimationFrame</code> and <code>setTimeout(0)</code>, reporting both median (p50) and p95.</p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/ejs@3.1.9/ejs.min.js"
@@ -86,7 +198,7 @@
     integrity="sha256-k3aSiLPrY//wLUBAa6TS1J9Itw8xV2zcMw7n9iaFbz8=" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js"
     integrity="sha512-RNLkV3d+aLtfcpEyFG8jRbnWHxUqVZozacROI4J2F1sTaDqo1dPQYs01OMi1t1w9Y2FdbSCDSQ2ZVdAC8bzgAg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="javascript/benchmark.js?v=19" type="module" async defer></script>
+  <script src="javascript/benchmark.js?v=20" type="module" async defer></script>
 </body>
 
 </html>

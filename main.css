@@ -472,6 +472,34 @@ textarea.collection-code { resize: vertical; }
 .benchmark-table tbody tr:last-child td { border-bottom: 0; }
 .benchmark-table tbody tr:hover { background: var(--accent-soft); }
 
+.benchmark-summary { margin-top: 2rem; }
+.benchmark-summary h2 { font-size: 1.125rem; }
+
+.benchmark-faq {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.benchmark-faq h3 {
+  margin-bottom: 0.35rem;
+  font-size: 0.9375rem;
+}
+
+.benchmark-faq p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.benchmark-faq code {
+  padding: 0.08rem 0.3rem;
+  border-radius: 0.25rem;
+  background: var(--paper);
+  font: 0.8125rem Consolas, ui-monospace, monospace;
+}
+
 @media (width > 48rem) {
   .collection-tools > .collection-panel {
     display: grid;
@@ -727,7 +755,8 @@ textarea.collection-code { resize: vertical; }
 
   .intro-banner,
   .collection-tools,
-  .task-grid { grid-template-columns: minmax(0, 1fr); }
+  .task-grid,
+  .benchmark-faq { grid-template-columns: minmax(0, 1fr); }
 
   .collection-code,
   .template-panel-body { height: 9.5rem; }
