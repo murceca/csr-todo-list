@@ -13,6 +13,12 @@
   <a href="https://murceca.github.io/csr-todo-list/benchmark.html">Template Benchmark</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/murceca/csr-todo-list/actions/workflows/ci.yml"><img src="https://github.com/murceca/csr-todo-list/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome"></a>
+</p>
+
 ---
 
 ## Highlights
@@ -76,6 +82,14 @@ The **JSON** and **Rendering Template** panels sit above the task lists. Drag th
 Edit the JSON and select **Apply JSON** (an array of `{ name, items: [{ text, checked }] }` objects, or `[]` to clear). Invalid JSON stays in the editor for correction, and **Reset draft** refreshes the editor from the latest collection.
 
 Use **Export JSON** in the page header to download the live collection as a `.json` file. Use **Import JSON** to validate a `.json` file and review its filename and counts before selecting **Apply import** or **Cancel**. Unreadable or malformed files leave current data and any open JSON draft unchanged.
+
+---
+
+## Contributing
+
+Contributions are welcome: bug reports, accessibility fixes, docs, and especially **new template engines or UI libraries** for the preview and benchmark. Read [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, the checks to run before a pull request, the project rules (GitHub Pages base path, `?v=` cache busting, saved-data format), and a step-by-step **Adding an engine** guide. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report security issues as described in [SECURITY.md](SECURITY.md).
+
+Open an [issue](https://github.com/murceca/csr-todo-list/issues/new/choose) to report a bug, request a feature, or suggest an engine. Work on a branch and open a pull request instead of pushing to `main`.
 
 ---
 
