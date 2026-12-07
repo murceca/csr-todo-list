@@ -12,6 +12,6 @@ Compare how 12 popular template engines and UI libraries render and update the e
 
 ## Benchmark Summary (2,000-Task Stress Case, 8,492 DOM Nodes)
 
-- **Small & medium lists (20–200 tasks):** All 10 engines stay responsive at `~7–13 ms` median (p50) interaction-to-next-paint latency.
-- **2,000 tasks — DOM-diffing engines (`+0 / -0` DOM nodes on toggle):** `lit-html` (`8–9 ms` p50), `Vue` (`9 ms` p50), `Preact` (`10–11 ms` p50), and `React` (`18–22 ms` p50 with `flushSync`).
-- **2,000 tasks — String `innerHTML` engines (`+83 / -83` DOM nodes on toggle):** `EJS` (`60–70 ms` p50), `Mustache` (`65–74 ms` p50), `Handlebars` (`67–76 ms` p50), `Nunjucks` (`74–97 ms` p50), `LiquidJS` (`128–132 ms` p50), and `Eta` (`175–203 ms` p50).
+- **Small & medium lists (20–200 tasks):** All 12 engines stay responsive at `~14–18 ms` p50 on 20 tasks; at 200 tasks, 11 engines stay at `~14–20 ms` p50 while `Alpine.js` reaches `~36–45 ms` p50.
+- **2,000 tasks — DOM-diffing & fine-grained engines (`+0 / -0` DOM nodes on toggle):** `lit-html` (`8–28 ms` p50), `Preact` (`11–19 ms` p50), `SolidJS` (`9–22 ms` p50), `Vue` (`11–21 ms` p50), and `React` (`20–29 ms` p50 with `flushSync`).
+- **2,000 tasks — String `innerHTML` & directive-tree engines:** `Eta` (`97–100 ms` p50), `Mustache` (`99–103 ms` p50), `Handlebars` (`98–104 ms` p50), `EJS` (`101–106 ms` p50), `Nunjucks` (`102–104 ms` p50), `LiquidJS` (`164–187 ms` p50; all `+83 / -83` DOM nodes on toggle), and `Alpine.js` (`352–380 ms` p50, `+4086 / -2044` DOM nodes on toggle via `destroyTree` + `initTree`).

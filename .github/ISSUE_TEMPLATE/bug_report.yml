@@ -46,6 +46,8 @@ body:
         - React
         - Vue
         - Preact
+        - SolidJS
+        - Alpine.js
   - type: input
     id: browser
     attributes:

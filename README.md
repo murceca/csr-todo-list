@@ -39,8 +39,8 @@ Open **Benchmark** from the page header (or `benchmark.html`) to compare engines
 
 ### Key takeaways from the 2,000-task stress run
 
-- **Small & medium collections (20–200 tasks):** All 10 engines stay responsive (`~7–13 ms` p50 interaction latency).
-- **Large collections (2,000 tasks, 8,492 DOM nodes):** String-based `innerHTML` engines replace 83 DOM nodes per toggle (`60–203 ms` p50, `270–16,448 ms` p95), whereas DOM-diffing engines (**lit-html**, **Vue**, **Preact**, **React**) patch in place (`+0 / -0` DOM mutations) — with **lit-html** (`8–9 ms` p50), **Vue** (`9 ms` p50), and **Preact** (`10–11 ms` p50) staying near `10 ms`, and **React** (`18–22 ms` p50) right behind.
+- **Small & medium collections (20–200 tasks):** All 12 engines stay responsive at 20 tasks (`~14–18 ms` p50 interaction latency); at 200 tasks, 11 engines stay at `~14–20 ms` p50 while **Alpine.js** (synchronous directive-tree re-init) reaches `~36–45 ms` p50.
+- **Large collections (2,000 tasks, 8,492 DOM nodes):** String-based `innerHTML` engines replace 83 DOM nodes per toggle (`97–187 ms` p50), and **Alpine.js** re-initializes the full directive tree (`+4086 / -2044` DOM mutations, `352–380 ms` p50), whereas DOM-diffing and fine-grained engines (**lit-html**, **Preact**, **SolidJS**, **Vue**, **React**) patch in place (`+0 / -0` DOM mutations) — with **lit-html** (`8–28 ms` p50), **Preact** (`11–19 ms` p50), **SolidJS** (`9–22 ms` p50), **Vue** (`11–21 ms` p50), and **React** (`20–29 ms` p50).
 
 ### Metrics & reproducibility
 

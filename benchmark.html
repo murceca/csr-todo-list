@@ -52,7 +52,7 @@
               "name": "Which template engine is fastest at 2,000 tasks?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "DOM-diffing engines stay fastest at 2,000 tasks (8,492 DOM nodes): lit-html (8-9 ms p50), Vue (9 ms p50), and Preact (10-11 ms p50) patch only changed nodes, whereas string innerHTML engines take 60-203 ms p50."
+                "text": "DOM-diffing and fine-grained engines stay fastest at 2,000 tasks (8,492 DOM nodes): lit-html (8-28 ms p50), Preact (11-19 ms p50), SolidJS (9-22 ms p50), Vue (11-21 ms p50), and React (20-29 ms p50) patch only changed nodes, whereas string innerHTML engines take 97-187 ms p50 and Alpine.js tree re-initialization takes 352-380 ms p50."
               }
             },
             {
@@ -60,7 +60,7 @@
               "name": "Why do DOM-diffing engines show +0 / -0 toggle mutations?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "lit-html, Vue, Preact, and React update the existing checkbox property in place without adding or removing DOM elements, while string-based innerHTML engines replace 83 DOM nodes per toggle at 2,000 tasks."
+                "text": "lit-html, SolidJS, Vue, Preact, and React update the existing checkbox property in place without adding or removing DOM elements, while string-based innerHTML engines replace 83 DOM nodes per toggle at 2,000 tasks and Alpine.js re-initializes the full directive tree (+4086 / -2044)."
               }
             },
             {
@@ -143,7 +143,7 @@
     <section class="collection-panel benchmark-summary" aria-label="Baseline findings and FAQ">
       <h2>Baseline findings (2,000 tasks, 8,492 DOM nodes)</h2>
       <p class="workspace-subtitle">
-        On small and medium lists (20–200 tasks), all 10 engines stay responsive at 7–13 ms median latency. Differences emerge at 2,000 tasks when toggling or editing a single item:
+        On small lists (20 tasks), all 12 engines stay responsive at 14–18 ms median latency; at 200 tasks, 11 engines stay at 14–20 ms while Alpine.js reaches 36–45 ms. Differences widen at 2,000 tasks when toggling or editing a single item:
       </p>
       <div class="benchmark-table-wrap">
         <table class="benchmark-table">
@@ -156,27 +156,29 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>lit-html</td><td>In-place DOM diffing</td><td>9 / 8 / 8</td><td>+0 / -0</td></tr>
-            <tr><td>Vue</td><td>Virtual DOM</td><td>9 / 9 / 9</td><td>+0 / -0</td></tr>
-            <tr><td>Preact</td><td>Virtual DOM</td><td>11 / 10 / 11</td><td>+0 / -0</td></tr>
-            <tr><td>React</td><td>Virtual DOM (flushSync)</td><td>21 / 22 / 18</td><td>+0 / -0</td></tr>
-            <tr><td>EJS</td><td>String innerHTML</td><td>60 / 65 / 70</td><td>+83 / -83</td></tr>
-            <tr><td>Mustache</td><td>String innerHTML</td><td>69 / 65 / 74</td><td>+83 / -83</td></tr>
-            <tr><td>Handlebars</td><td>String innerHTML</td><td>76 / 72 / 67</td><td>+83 / -83</td></tr>
-            <tr><td>Nunjucks</td><td>String innerHTML</td><td>74 / 97 / 75</td><td>+83 / -83</td></tr>
-            <tr><td>LiquidJS</td><td>String innerHTML</td><td>128 / 131 / 132</td><td>+83 / -83</td></tr>
-            <tr><td>Eta</td><td>String innerHTML</td><td>175 / 192 / 203</td><td>+83 / -83</td></tr>
+            <tr><td>lit-html</td><td>In-place DOM diffing</td><td>28 / 15 / 8</td><td>+0 / -0</td></tr>
+            <tr><td>Preact</td><td>Virtual DOM</td><td>19 / 18 / 11</td><td>+0 / -0</td></tr>
+            <tr><td>SolidJS</td><td>Fine-grained store</td><td>22 / 19 / 9</td><td>+0 / -0</td></tr>
+            <tr><td>Vue</td><td>Virtual DOM</td><td>21 / 19 / 11</td><td>+0 / -0</td></tr>
+            <tr><td>React</td><td>Virtual DOM (flushSync)</td><td>25 / 29 / 20</td><td>+0 / -0</td></tr>
+            <tr><td>Eta</td><td>String innerHTML</td><td>97 / 100 / 98</td><td>+83 / -83</td></tr>
+            <tr><td>Mustache</td><td>String innerHTML</td><td>99 / 103 / 100</td><td>+83 / -83</td></tr>
+            <tr><td>Handlebars</td><td>String innerHTML</td><td>101 / 98 / 104</td><td>+83 / -83</td></tr>
+            <tr><td>EJS</td><td>String innerHTML</td><td>106 / 101 / 101</td><td>+83 / -83</td></tr>
+            <tr><td>Nunjucks</td><td>String innerHTML</td><td>102 / 104 / 103</td><td>+83 / -83</td></tr>
+            <tr><td>LiquidJS</td><td>String innerHTML</td><td>169 / 187 / 164</td><td>+83 / -83</td></tr>
+            <tr><td>Alpine.js</td><td>Directive tree init</td><td>380 / 367 / 352</td><td>+4086 / -2044</td></tr>
           </tbody>
         </table>
       </div>
       <div class="benchmark-faq">
         <article>
           <h3>Which engine is fastest at 2,000 tasks?</h3>
-          <p><strong>lit-html</strong> (8–9 ms p50), <strong>Vue</strong> (9 ms p50), and <strong>Preact</strong> (10–11 ms p50) stay near 10 ms because they patch only the changed node instead of rebuilding the list HTML.</p>
+          <p><strong>lit-html</strong> (8–28 ms p50), <strong>Preact</strong> (11–19 ms p50), <strong>SolidJS</strong> (9–22 ms p50), and <strong>Vue</strong> (11–21 ms p50) stay fastest because they patch only the changed node instead of rebuilding the list HTML.</p>
         </article>
         <article>
           <h3>Why do DOM-diffing engines show +0 / -0 toggle mutations?</h3>
-          <p>They update the existing checkbox property in place without adding or removing DOM elements, whereas string <code>innerHTML</code> engines replace 83 DOM nodes per toggle.</p>
+          <p>They update the existing checkbox property in place without adding or removing DOM elements, whereas string <code>innerHTML</code> engines replace 83 DOM nodes per toggle and Alpine.js re-initializes the full directive tree (+4086 / -2044).</p>
         </article>
         <article>
           <h3>How is interaction latency measured?</h3>
