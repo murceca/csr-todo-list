@@ -77,6 +77,16 @@ const availableRenderingOptions = {
     name: 'Preact',
     file: './templates/todo-list-collection.preact.js',
     isModule: true
+  },
+  solid: {
+    name: 'SolidJS',
+    file: './templates/todo-list-collection.solid.js',
+    isModule: true
+  },
+  alpine: {
+    name: 'Alpine.js',
+    file: './templates/todo-list-collection.alpine.js',
+    isModule: true
   }
 };
 

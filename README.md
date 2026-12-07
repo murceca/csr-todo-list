@@ -5,7 +5,7 @@
 <h1 align="center">csr-todo-list</h1>
 
 <p align="center">
-  A zero-build, client-side to-do list manager and template-engine lab — compare 10 rendering engines, edit live JSON, and benchmark real browser DOM performance.
+  A zero-build, client-side to-do list manager and template-engine lab — compare 12 rendering engines, edit live JSON, and benchmark real browser DOM performance.
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 
 ## Highlights
 
-- **Dedicated template preview (10 engines):** Switch between **EJS** (default), **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, **Handlebars**, **React**, **Vue**, and **Preact**, and toggle between **Preview** and **Source** without disrupting keyboard focus, task drafts, or unapplied JSON edits.
+- **Dedicated template preview (12 engines):** Switch between **EJS** (default), **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, **Handlebars**, **React**, **Vue**, **Preact**, **SolidJS**, and **Alpine.js**, and toggle between **Preview** and **Source** without disrupting keyboard focus, task drafts, or unapplied JSON edits.
 - **Fast, keyboard-friendly task workspace:** Create lists, add tasks inline (`Enter` to submit, `Escape` to clear, automatic focus return), edit list names and task text inline, and track per-list completion counts across **All**, **Active**, and **Completed** filters.
 - **Undo deletion:** Restore the most recent deleted task or list to its exact original position and completion state while preserving any edits made afterward.
 - **Live JSON editor & file import/export:** Edit the collection directly with draft protection (`Reset draft` / `Apply JSON`), export the live collection as `.json`, or import `.json` files with validation, a review summary, and live-edit warnings.
@@ -65,7 +65,7 @@ Open `http://127.0.0.1:8000/`. The browser needs network access to load the temp
 
 ### Rendering templates
 
-The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between **EJS**, **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, **Handlebars**, **React**, **Vue**, and **Preact**. The main interactive task workspace renders with **lit-html** (falling back to **EJS**) for in-place DOM updates, while switching preview engines leaves the workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for reference; see [docs/pug-evaluation.md](docs/pug-evaluation.md) for the browser-adapter evaluation.
+The **Rendering Template** panel provides a dedicated preview of the committed collection alongside the template source. Use **Preview** or **Source** to toggle views, and use the engine selector to switch between **EJS**, **Mustache**, **Eta**, **lit-html**, **LiquidJS**, **Nunjucks**, **Handlebars**, **React**, **Vue**, **Preact**, **SolidJS**, and **Alpine.js**. The main interactive task workspace renders with **lit-html** (falling back to **EJS**) for in-place DOM updates, while switching preview engines leaves the workspace, keyboard focus, and any unapplied JSON draft intact. If a switch fails, the app keeps the previous preview and restores the selector. The Pug template is kept in the repository for reference; see [docs/pug-evaluation.md](docs/pug-evaluation.md) for the browser-adapter evaluation.
 
 ### Editing tasks
 
@@ -111,9 +111,9 @@ Use a test browser profile with the developer console open:
 2. Create and delete a list and a task. Confirm `Enter` adds a task once, `Escape` clears the unfinished entry, and blank entries are ignored.
 3. Rename a list, edit an item, and toggle its checkbox. Reload after each edit to check persistence.
 4. Apply valid JSON, then try malformed JSON. Check that malformed input leaves the last valid collection intact.
-5. Select each preview engine (EJS, Mustache, Eta, lit-html, LiquidJS, Nunjucks, Handlebars, React, Vue, Preact) and toggle between **Preview** and **Source**. Confirm escaping, empty lists, checked tasks, focus preservation, and draft preservation. Block a template request in DevTools and verify the previous preview stays visible and the selector is restored.
+5. Select each preview engine (EJS, Mustache, Eta, lit-html, LiquidJS, Nunjucks, Handlebars, React, Vue, Preact, SolidJS, Alpine.js) and toggle between **Preview** and **Source**. Confirm escaping, empty lists, checked tasks, focus preservation, and draft preservation. Block a template request in DevTools and verify the previous preview stays visible and the selector is restored.
 6. Check desktop and mobile widths, resize the JSON editor on desktop, and confirm drafts stay intact across live edits and engine switches.
 7. Switch between task filters and check that completion counts still include hidden tasks. Edit, complete, and delete tasks with a filter active, then return to **All**.
 8. Delete a task (including the last task in a list) and a list, then select **Undo** and verify position, completion state, counts, focus, and reload persistence. Verify **Undo** under an active filter and clearing on **Apply JSON**.
 9. Export and re-import collections (including empty collections and filenames/text with spaces and non-ASCII characters), test malformed/incompatible files, edit tasks during import review, and verify **Apply import** and **Cancel**.
-10. Open `benchmark.html` over HTTP, run **All 10 engines** at 20, 200, and 2,000 tasks, and confirm all metrics and **Export JSON** work without errors.
+10. Open `benchmark.html` over HTTP, run **All 12 engines** at 20, 200, and 2,000 tasks, and confirm all metrics and **Export JSON** work without errors.

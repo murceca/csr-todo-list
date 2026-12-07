@@ -2,12 +2,12 @@
 
 > A zero-build, client-side to-do list manager and template-engine benchmark built with plain HTML, CSS, ES modules, and `localStorage`.
 
-Compare how 10 popular template engines and UI libraries render and update the exact same to-do list data in the browser without a build step: **React**, **Vue**, **Preact**, **lit-html**, **EJS**, **Mustache**, **Eta**, **Handlebars**, **LiquidJS**, and **Nunjucks**.
+Compare how 12 popular template engines and UI libraries render and update the exact same to-do list data in the browser without a build step: **React**, **Vue**, **Preact**, **SolidJS**, **Alpine.js**, **lit-html**, **EJS**, **Mustache**, **Eta**, **Handlebars**, **LiquidJS**, and **Nunjucks**.
 
 ## Key Pages
 
-- [To-Do Lists App](https://murceca.github.io/csr-todo-list/): Interactive task workspace (powered by `lit-html` with EJS fallback), live JSON editor with draft protection, `.json` file import/export with review, undo deletion, status filters, and a dedicated 10-engine preview panel.
-- [Template Benchmark](https://murceca.github.io/csr-todo-list/benchmark.html): Repeatable in-browser benchmark comparing all 10 engines on identical deterministic fixtures of 20, 200, and 2,000 tasks.
+- [To-Do Lists App](https://murceca.github.io/csr-todo-list/): Interactive task workspace (powered by `lit-html` with EJS fallback), live JSON editor with draft protection, `.json` file import/export with review, undo deletion, status filters, and a dedicated 12-engine preview panel.
+- [Template Benchmark](https://murceca.github.io/csr-todo-list/benchmark.html): Repeatable in-browser benchmark comparing all 12 engines on identical deterministic fixtures of 20, 200, and 2,000 tasks.
 - [Source Repository](https://github.com/murceca/csr-todo-list): MIT-licensed source code, contributing guide, and Playwright smoke tests.
 
 ## Benchmark Summary (2,000-Task Stress Case, 8,492 DOM Nodes)
